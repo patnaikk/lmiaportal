@@ -1,21 +1,6 @@
 import { supabase } from '@/lib/supabase'
 import { expandViolationReasons, VIOLATION_CODES } from '@/lib/violation-codes'
-
-const PROVINCE_CODES: Record<string, string> = {
-  AB: 'Alberta', BC: 'British Columbia', MB: 'Manitoba', NB: 'New Brunswick',
-  NL: 'Newfoundland', NS: 'Nova Scotia', NT: 'Northwest Territories', NU: 'Nunavut',
-  ON: 'Ontario', PE: 'PEI', QC: 'Quebec', SK: 'Saskatchewan', YT: 'Yukon',
-}
-
-function extractProvinceFromAddress(address?: string | null): string | null {
-  if (!address) return null
-  const m = address.match(/,\s*([A-Z]{2})(?=[\s\n,]|$)/)
-  if (m && PROVINCE_CODES[m[1]]) return m[1]
-  for (const code of Object.keys(PROVINCE_CODES)) {
-    if (address.includes(PROVINCE_CODES[code])) return code
-  }
-  return null
-}
+import { extractProvinceFromAddress } from '@/lib/province'
 
 export interface MonthlyReport {
   month: string           // e.g. "2026-05"

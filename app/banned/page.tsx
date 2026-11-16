@@ -6,6 +6,7 @@ import DataFreshness from '@/components/DataFreshness'
 import ScrollToTop from '@/components/ScrollToTop'
 import { supabase } from '@/lib/supabase'
 import { formatTimeAgo } from '@/lib/format-time'
+import { extractProvinceFromAddress } from '@/lib/province'
 import type { ComplianceStatus, ViolatorRecord } from '@/lib/types'
 import type { Metadata } from 'next'
 
@@ -65,19 +66,6 @@ const PROVINCES = [
 const PROVINCE_FULL_NAME: Record<string, string> = Object.fromEntries(
   PROVINCES.map((p) => [p.code, p.name])
 )
-
-/** Extract a 2-letter province code from an address string, falling back to null. */
-function extractProvinceFromAddress(address?: string | null): string | null {
-  if (!address) return null
-  // Match ", XX " or ", XX\n" or ", XX," or ", XX$"
-  const m = address.match(/,\s*([A-Z]{2})(?=[\s\n,]|$)/)
-  if (m && PROVINCE_FULL_NAME[m[1]]) return m[1]
-  // Try matching full province name
-  for (const code of Object.keys(PROVINCE_FULL_NAME)) {
-    if (address.includes(PROVINCE_FULL_NAME[code])) return code
-  }
-  return null
-}
 
 const STATUS_LABEL: Record<ComplianceStatus, string> = {
   ELIGIBLE: 'Eligible again',

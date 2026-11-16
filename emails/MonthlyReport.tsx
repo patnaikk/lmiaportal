@@ -19,7 +19,7 @@ import { RESTRICTED_CMAS_TO_2027_01_07 } from '@/lib/policy-changes'
  * to, because it was previously duplicated in the send route and the preview
  * page and silently drifted out of sync between them.
  */
-export const SUBJECT = 'September 2026: 2 new hiring bans, 16 fines \u2014 and an update on August'
+export const SUBJECT = 'October 2026: a record 131 employers penalised \u2014 12 banned, $2.8 million in fines'
 
 export interface BanHighlight {
   name: string
@@ -123,121 +123,134 @@ export interface MonthlyReportProps {
    */
   stats?: ReportStat[]
   ruleChange?: RuleChange | null
+  /**
+   * A new quarter of approved-LMIA data. When set, replaces the evergreen
+   * "Looking for legitimate work?" line with a full card for that month only.
+   * Same shape as RuleChange; cityGroups is ignored.
+   */
+  dataUpdate?: RuleChange | null
 }
 
-const defaults: Required<Omit<MonthlyReportProps, 'highlights' | 'headsUpHighlights' | 'stats' | 'ruleChange'>> & {
+const defaults: Required<Omit<MonthlyReportProps, 'highlights' | 'headsUpHighlights' | 'stats' | 'ruleChange' | 'dataUpdate'>> & {
   ruleChange: RuleChange | null
+  dataUpdate: RuleChange | null
   highlights: BanHighlight[]
   headsUpHighlights: BanHighlight[]
   stats: ReportStat[]
 } = {
-  // DRAFT 2026-10-04, re-pulled 2026-10-12 for send on 2026-10-13. Every figure below comes from the
-  // live ESDC feed as of 2026-10-12 (1,425 records, 18 September decisions; was 14 on 2026-10-03). ESDC publishes 5-14 days late, so RE-PULL
-  // buildMonthlyReport('2026-09') on send day and update counts, totals and highlights.
-  monthLabel: 'September 2026',
-  newBansCount: 2,
-  topProvince: 'BC',
-  expiringCount: 0,
+  // DRAFT 2026-11-15 for the October 2026 issue. Every figure comes from the live ESDC feed after a fresh
+  // sync on 2026-11-15 (1,556 records; DB = feed). October has 131 decisions: 12 bans, 119 fines, $2,810,250.
+  // ESDC publishes late and status flips (fine -> unpaid) keep coming, so RE-PULL buildMonthlyReport('2026-10')
+  // on send day and re-check every count, total and named employer below.
+  monthLabel: 'October 2026',
+  newBansCount: 12,
+  topProvince: 'ON',
+  expiringCount: 2,
   stats: [
-    { value: '2', label: 'New hiring bans' },
-    { value: '16', label: 'Employers fined' },
-    { value: '$939,750', label: 'In penalties' },
+    { value: '131', label: 'Employers penalised' },
+    { value: '12', label: 'New hiring bans' },
+    { value: '$2.81M', label: 'In penalties' },
   ],
   highlights: [
     {
-      name: '1366043 BC Ltd.',
-      penalty: '$268,000',
-      note: 'Mission, BC — fined, the largest penalty this month; was not actually operating the business, and pay or conditions did not match the offer',
-      url: 'https://lmiacheck.ca/employer/1366043-bc-ltd',
+      name: 'Groupe AMS',
+      penalty: '$198,250',
+      note: 'Boisbriand, QC — fined, the largest penalty this month; was not actually operating the business, job not as offered, broke employment law',
+      url: 'https://lmiacheck.ca/employer/groupe-ams',
     },
     {
-      name: 'Ship Eazy Logistics',
-      penalty: '$203,000',
-      note: 'Winnipeg, MB — banned until September 2027; job not as offered, business not actually operating',
-      url: 'https://lmiacheck.ca/employer/ship-eazy-logistics',
+      name: '1332616 BC Ltd.',
+      penalty: '$179,000',
+      note: 'Surrey, BC — fined; was not actually operating the business, pay or conditions did not match the offer, no health insurance for workers',
+      url: 'https://lmiacheck.ca/employer/1332616-bc-ltd',
     },
     {
-      name: 'Peels Nurseries Ltd.',
-      penalty: '$152,000',
-      note: 'Langley, BC — banned for five years, until 2031; pay or conditions did not match the offer, no health insurance for workers',
-      url: 'https://lmiacheck.ca/employer/peels-nurseries-ltd',
+      name: '1142471 BC Ltd.',
+      penalty: '$156,000',
+      note: 'Chilliwack, BC — banned until October 2027; pay or conditions did not match the offer, no health insurance for workers',
+      url: 'https://lmiacheck.ca/employer/1142471-bc-ltd',
     },
     {
-      name: 'Ô Saine Terre',
-      penalty: '$127,750',
-      note: 'L’Assomption, QC — fined; included a finding of abuse in the workplace',
-      url: 'https://lmiacheck.ca/employer/saine-terre',
+      name: '1274185 BC Ltd.',
+      penalty: '$135,000',
+      note: 'Surrey, BC — fined; was not actually operating the business, no health insurance for workers',
+      url: 'https://lmiacheck.ca/employer/1274185-bc-ltd',
     },
     {
-      name: 'Africa Mart Inc',
-      penalty: '$40,000',
-      note: 'Scarborough, ON — fined; did not give inspectors the documents they asked for',
-      url: 'https://lmiacheck.ca/employer/africa-mart-inc',
+      name: 'Fresh Flora Greenhouse Ltd.',
+      penalty: '$131,000',
+      note: 'Edmonton, AB — fined; was not actually operating the business the workers were hired for',
+      url: 'https://lmiacheck.ca/employer/fresh-flora-greenhouse-ltd',
     },
   ],
-  highlightsLabel: 'SEPTEMBER DECISIONS · 2 BANNED · 16 FINED',
+  highlightsLabel: 'OCTOBER DECISIONS · 12 BANNED · 119 FINED',
   highlightsNote:
-    'Two employers were banned from hiring foreign workers in September, and sixteen more were fined. Most hiring bans last one or two years; Peels Nurseries is barred for five. The sixteen fined employers can still legally hire today — but read the update on August below before you treat that as good news. A fine that goes unpaid becomes a ban. The five largest penalties are below; the full list is on the site.',
-  reportUrl: 'https://lmiacheck.ca/reports/2026-09',
+    'October was the busiest month on the government’s list, which goes back to 2016. 131 employers were penalised, nearly double the previous high and seven times September. Twelve were banned from hiring foreign workers, four of them for five years. The other 119 were fined and can still legally hire today. They lose that right if the fine goes unpaid, and as you’ll read below, many fines do. Most fines were small (80 of the 131 were $10,000 or less), but seven were over $100,000. The five largest penalties are below. All 131 are on the site.',
+  reportUrl: 'https://lmiacheck.ca/reports/2026-10',
   siteUrl: 'https://lmiacheck.ca',
   unsubscribeUrl: 'https://lmiacheck.ca/unsubscribe',
   helpOrgName: 'Migrant Workers Alliance for Change',
   helpOrgUrl: 'https://migrantworkersalliance.org',
   logoUrl: 'https://lmiacheck.ca/email/canada-flag.png',
   patternText:
-    'Eight of September’s eighteen employers were penalised under the same rule: the pay or working conditions were not what the job offer promised. That includes both employers banned this month and the largest fine — together $801,250 of the month’s $939,750. This is the most common way a real job goes wrong, and the one you are best placed to prove. Keep your signed job offer and your LMIA number somewhere safe, outside your employer’s reach. When your first payslip arrives, compare it line by line with the offer: hourly wage, hours, overtime, and any deductions you never agreed to. If they don’t match, write down the dates and amounts. That record is what an inspector, a lawyer or a worker organisation will ask you for first.',
+    '47 of October’s 131 employers were penalised because they were not actually operating the business the worker was hired for. That covers four of the five largest penalties and $1.68 million, about 60% of all penalties this month. In plain words, the job was on paper only. The worker arrives and the restaurant, farm or trucking company is not running, or it never needed them. A worker in that position can end up unpaid, or pressured into illegal work elsewhere to “repay” the employer. You can check before you go. Look the business address up on a map, including street view. Ask for a video call from the workplace during working hours. Search the company name on your provincial business registry. Ask the employer what you will do on your first day and who you will report to. A real employer can answer all of this easily. If they get vague, or annoyed that you asked, take that seriously.',
   previewText:
-    'Two new hiring bans, sixteen fines — and why most of August’s “fined only” employers are now banned.',
-  scamTitle: 'Being asked to pay for your own LMIA or recruitment',
+    'The busiest month on the government’s list: 131 employers penalised. Plus the job that exists only on paper, and 6,500 employers newly approved to hire.',
+  scamTitle: 'Selling “LMIA jobs” for Express Entry points after the November 3 change',
   scamParagraphs: [
-    'An employer in Canada is not allowed to charge you, or take back from your wages, the cost of getting an LMIA. They are also not allowed to charge you recruitment fees, and since 2022 they are responsible for making sure any recruiter or agency they use doesn’t charge you either. These rules apply to the employer whether the request comes from them, from a recruiter in your home country, or from a “partner agency”.',
-    'The request is rarely called a fee. It shows up as a “processing charge”, a “deposit” you’ll get back after you arrive, a cut of your first months’ pay, or money for a “job guarantee”. If anyone connected to a Canadian job asks you for money to get the job or the LMIA, treat it as a warning sign, keep every message and receipt, and check the employer before you pay anything.',
+    'Express Entry changed on November 3, 2026, and job offers count again, but only for well-paid jobs. A full-time job offer lasting at least a year in a high-wage occupation can add 50, 70 or 100 points, depending on how far above the median wage it pays. A low-wage job offer adds nothing. You also no longer need an LMIA for an Express Entry job offer. And you get points for a job offer or for Canadian work experience, whichever is higher, never both.',
+    'Expect scammers to use the change. Someone selling you an “LMIA job” for Express Entry points is selling something you don’t need: the LMIA isn’t required, and a low-wage job earns no points. An immigration officer also checks that the offer is genuine. Buying a job is never legal either: an employer can’t charge you for an LMIA or for recruitment. A job you paid for is often tied to a business that isn’t really operating, the pattern behind most of this month’s penalties. If anyone asks you for money in exchange for a job offer, an LMIA or “points”, keep the messages and receipts and don’t pay.',
   ],
   sinceLastIssueParagraphs: [
-    'Last month we told you that August’s 29 employers had been fined, not banned. That was what the government list said when we sent it. It has changed since: 15 of those 29 employers — including all five we named — are now listed as “Ineligible – unpaid monetary penalty”. They did not pay their fines, so they can no longer hire foreign workers. Between them they owe $515,750.',
-    'We also told you that Kowalski Accounting & Bookkeeping (White Rock, BC) and Rock Rover Transport (Calgary, AB) would be free to hire again in September, when their bans ended. That turned out to be wrong. Their bans did end, but neither has paid its fine, so both are still ineligible and have no end date. We should have said “if the fine has been paid”, and from now on we will.',
-    'The lesson for you is the same one we have repeated since July, and August proves it again: an employer’s status can change after you check it, in either direction. A fine today can be a ban next month. Check again in the week you actually sign.',
+    'Last month we reported 2 bans and 16 fines for September. Six of those 16 fined employers are now listed as “Ineligible – unpaid monetary penalty”, owing $455,250 between them. That includes the largest fine we named, 1366043 BC Ltd. ($268,000), and Ô Saine Terre ($127,750). It is the same thing that happened to August’s employers. A fine on the day we write to you can be a ban a few weeks later.',
+    'Polar Bear Ice Services (Surrey, BC) and Résidence Le Coulongeois (Québec City) reached the end of their ban periods on October 25 and 31. The government list still shows each one as “Ineligible until” those dates, which have now passed. Unlike Kowalski Accounting and Rock Rover Transport in September, neither has been moved to “unpaid penalty”. ESDC does not publish whether a fine has been paid, so we can’t confirm it. Unless the list changes, both can hire again. Kowalski and Rock Rover are still listed as unpaid and still cannot hire.',
   ],
   headsUpText:
-    'No hiring bans ended in September. In October, two ban periods are due to end: Polar Bear Ice Services in Surrey, BC on the 25th and Résidence Le Coulongeois in Québec City on the 31st. They can hire again only if their fines have been paid — as Kowalski and Rock Rover showed this month, that is not guaranteed. Check their status after the date, not before.',
+    'Two employers listed under personal names, not businesses, reached the end of their five-year bans in November. In December, two businesses’ bans are due to end. Onoway Petro Canada in Onoway, AB on December 2: its one-year ban included a finding of abuse in the workplace. Les Constructions Gaballero in Saint-Jean-sur-Richelieu, QC on December 14, after a five-year ban. Each can hire again only if its fine has been paid. A past ban is a reason for extra care, never reassurance.',
   headsUpHighlights: [
     {
-      name: 'Polar Bear Ice Services Inc.',
-      penalty: '$60,000',
-      note: 'Surrey, BC — ban period ends 25 October; still barred if the fine is unpaid',
-      url: 'https://lmiacheck.ca/employer/polar-bear-ice-services-inc',
+      name: 'Onoway Petro Canada',
+      penalty: '$32,500',
+      note: 'Onoway, AB — ban period ends 2 December; included a finding of abuse in the workplace',
+      url: 'https://lmiacheck.ca/employer/onoway-petro-canada',
     },
     {
-      name: 'Résidence Le Coulongeois',
-      penalty: '$60,000',
-      note: 'Québec City, QC — ban period ends 31 October; still barred if the fine is unpaid',
-      url: 'https://lmiacheck.ca/employer/r-sidence-le-coulongeois',
+      name: 'Les Constructions Gaballero',
+      penalty: '$51,250',
+      note: 'Saint-Jean-sur-Richelieu, QC — five-year ban ends 14 December; pay or conditions did not match the offer',
+      url: 'https://lmiacheck.ca/employer/les-constructions-gaballero',
     },
   ],
-  ruleChange: {
-    eyebrow: 'RULE CHANGE · LOW-WAGE JOBS',
-    title: '30 cities where a new low-wage LMIA can’t be processed until January 8',
+  // No new rule news in October; the restricted-city list runs to 2027-01-07 and ESDC publishes the next on 2027-01-08.
+  ruleChange: null,
+  dataUpdate: {
+    eyebrow: 'NEW GOVERNMENT DATA · APRIL TO JUNE 2026',
+    title: '6,500 employers approved to hire foreign workers in April–June 2026',
     paragraphs: [
-      'From October 9, 2026 to January 7, 2027, the government will not process a new LMIA application for a low-wage job in any of the 30 cities below, because unemployment there is 6% or higher. A job is low-wage if it pays less than the threshold for its province — for example $36.92 an hour in Ontario, $38.40 in British Columbia and $37.50 in Alberta. Each city includes the surrounding towns in its metropolitan area.',
-      'Halifax, Fredericton, Kingston, St. Catharines-Niagara, Regina and Lethbridge were added this time. Kamloops and Chilliwack were removed.',
-      'Some jobs are exempt: farm work, construction, food manufacturing, hospitals, nursing homes and some in-home caregivers. For any other low-wage job in these cities, if someone tells you they are starting your LMIA now, it cannot be processed before January 8. Ask what the job pays and exactly where you would work, and check before you pay anyone.',
+      'On October 30 the government published its list of employers approved for LMIAs from April to June 2026. It is now searchable on our site: 9,066 approved LMIAs for 21,515 positions at about 6,500 employers. Most were farm jobs. Harvesting labourers alone made up 7,509 positions, followed by livestock labourers, nursery and greenhouse workers, and truck drivers. Quebec had the most positions (7,771), then Ontario (5,683) and British Columbia (3,850).',
+      'Low-wage approvals fell by more than a third from the quarter before, from 8,009 positions to 4,980. Fewer low-wage jobs are being approved, so be wary of anyone who promises you one.',
+      'An approval is not a clean record. At least three employers on this April–June approval list were fined in October. Oxford Berry Farm (Oxford, NS) was fined $9,000, partly because pay or conditions did not match the offer. Vancouver Freeze Dry (Langley, BC) was fined $10,000 for not handing over documents. Worldwide Satellite (Bradford, ON) was fined $13,000 for both. An approval tells you the job was approved, not how the employer treated its workers afterwards. Check the penalty list too, even for an employer you know was approved.',
     ],
-    cityGroups: groupCitiesByProvince(RESTRICTED_CMAS_TO_2027_01_07),
-    linkUrl: 'https://lmiacheck.ca/rule-changes',
-    linkLabel: 'See every rule change and the wage thresholds',
+    linkUrl: 'https://lmiacheck.ca',
+    linkLabel: 'Check any employer — free',
   },
-  positiveCount: '40,000',
-  positiveQuarter: 'January 2025 to March 2026',
+  positiveCount: '43,000',
+  positiveQuarter: 'January 2025 to June 2026',
   expiringNextMonthCount: 2,
-  nextMonthLabel: 'October',
+  nextMonthLabel: 'December',
   provincialBreakdownLabel: 'EMPLOYERS PENALISED BY PROVINCE',
   provincialBreakdown: [
-    { province: 'BC', count: 6 },
-    { province: 'ON', count: 5 },
-    { province: 'AB', count: 3 },
-    { province: 'QC', count: 2 },
-    { province: 'MB', count: 1 },
-    { province: 'YT', count: 1 },
+    // Hand-checked 2026-11-15: reports.ts's address parser misses "Gatineau, Québec", "Edmonton AB" (no comma) and
+    // "Lawrencetown, NS", so its own table says AB22/QC9/NS3. Of the 131, one has no address and one is in Minnesota.
+    { province: 'ON', count: 48 },
+    { province: 'BC', count: 31 },
+    { province: 'AB', count: 23 },
+    { province: 'QC', count: 10 },
+    { province: 'SK', count: 5 },
+    { province: 'NB', count: 5 },
+    { province: 'NS', count: 4 },
+    { province: 'MB', count: 2 },
+    { province: 'NT', count: 1 },
   ],
 }
 
@@ -260,6 +273,7 @@ export default function MonthlyReport(props: MonthlyReportProps) {
     stats: props.stats ?? defaults.stats,
     provincialBreakdown: props.provincialBreakdown ?? defaults.provincialBreakdown,
     ruleChange: props.ruleChange === undefined ? defaults.ruleChange : props.ruleChange,
+    dataUpdate: props.dataUpdate === undefined ? defaults.dataUpdate : props.dataUpdate,
   }
   const campaign = `monthly_${p.monthLabel.toLowerCase().replace(/\s+/g, '_')}` // e.g. monthly_may_2026
   const reportHref = withUtm(p.reportUrl, 'report', campaign)
@@ -548,7 +562,27 @@ export default function MonthlyReport(props: MonthlyReportProps) {
             </Section>
           )}
 
-          {/* Opportunity — honest evergreen pointer to positive data */}
+          {/* Opportunity — a full card in a month with a new approvals quarter, else the evergreen line */}
+          {p.dataUpdate && p.dataUpdate.paragraphs.length > 0 ? (
+            <Section style={outer}>
+              <table width="100%" cellPadding={0} cellSpacing={0} role="presentation" style={{ ...card, backgroundColor: '#f0fdfa' }}>
+                <tr>
+                  <td style={cardPad}>
+                    <Eyebrow color="#0f766e">{p.dataUpdate.eyebrow}</Eyebrow>
+                    <Text style={{ ...cardText, fontSize: '18px', lineHeight: '25px', fontWeight: 700, color: '#134e4a' }}>
+                      {p.dataUpdate.title}
+                    </Text>
+                    {p.dataUpdate.paragraphs.map((para, i) => (
+                      <Text key={i} style={{ ...cardText, color: '#115e59' }}>{para}</Text>
+                    ))}
+                    <Link href={withUtm(p.dataUpdate.linkUrl, 'data_update', campaign)} style={{ ...inlineLink, color: '#0f766e' }}>
+                      {p.dataUpdate.linkLabel} &rsaquo;
+                    </Link>
+                  </td>
+                </tr>
+              </table>
+            </Section>
+          ) : (
           <Section style={hero}>
             <Eyebrow color="#15803d">LOOKING FOR LEGITIMATE WORK?</Eyebrow>
             <Text style={{ ...cardText, marginBottom: '4px' }}>
@@ -558,6 +592,7 @@ export default function MonthlyReport(props: MonthlyReportProps) {
             </Text>
             <Text style={muted}>Latest government data: {p.positiveQuarter}.</Text>
           </Section>
+          )}
 
           {/* Rights */}
           <Section style={hero}>
