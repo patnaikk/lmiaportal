@@ -142,6 +142,8 @@ const defaults: Required<Omit<MonthlyReportProps, 'highlights' | 'headsUpHighlig
   // sync on 2026-11-15 (1,556 records; DB = feed). October has 131 decisions: 12 bans, 119 fines, $2,810,250.
   // ESDC publishes late and status flips (fine -> unpaid) keep coming, so RE-PULL buildMonthlyReport('2026-10')
   // on send day and re-check every count, total and named employer below.
+  // Re-checked 2026-11-18 against the live feed (1,559 records): totals unchanged, but 6 Oct-08 fines flipped to
+  // unpaid (1332616 BC, 1274185 BC, Divine Roadline, Habesha, KFC Wabamun, Fine Craft Kitchens). Copy updated.
   monthLabel: 'October 2026',
   newBansCount: 12,
   topProvince: 'ON',
@@ -161,7 +163,7 @@ const defaults: Required<Omit<MonthlyReportProps, 'highlights' | 'headsUpHighlig
     {
       name: '1332616 BC Ltd.',
       penalty: '$179,000',
-      note: 'Surrey, BC — fined; was not actually operating the business, pay or conditions did not match the offer, no health insurance for workers',
+      note: 'Surrey, BC — fined, now listed as unpaid, so it cannot hire; was not actually operating the business, pay or conditions did not match the offer, no health insurance for workers',
       url: 'https://lmiacheck.ca/employer/1332616-bc-ltd',
     },
     {
@@ -173,7 +175,7 @@ const defaults: Required<Omit<MonthlyReportProps, 'highlights' | 'headsUpHighlig
     {
       name: '1274185 BC Ltd.',
       penalty: '$135,000',
-      note: 'Surrey, BC — fined; was not actually operating the business, no health insurance for workers',
+      note: 'Surrey, BC — fined, now listed as unpaid, so it cannot hire; was not actually operating the business, no health insurance for workers',
       url: 'https://lmiacheck.ca/employer/1274185-bc-ltd',
     },
     {
@@ -185,7 +187,7 @@ const defaults: Required<Omit<MonthlyReportProps, 'highlights' | 'headsUpHighlig
   ],
   highlightsLabel: 'OCTOBER DECISIONS · 12 BANNED · 119 FINED',
   highlightsNote:
-    'October was the busiest month on the government’s list, which goes back to 2016. 131 employers were penalised, nearly double the previous high and seven times September. Twelve were banned from hiring foreign workers, four of them for five years. The other 119 were fined and can still legally hire today. They lose that right if the fine goes unpaid, and as you’ll read below, many fines do. Most fines were small (80 of the 131 were $10,000 or less), but seven were over $100,000. The five largest penalties are below. All 131 are on the site.',
+    'October was the busiest month on the government’s list, which goes back to 2016. 131 employers were penalised, nearly double the previous high and seven times September. Twelve were banned from hiring foreign workers, four of them for five years. The other 119 were fined. A fined employer that does not pay loses the right to hire. Six of October’s fines, including two of the five largest below, are already listed as unpaid, so those six employers cannot hire foreign workers. Most fines were small (80 of the 131 were $10,000 or less), but seven were over $100,000. The five largest penalties are below. All 131 are on the site.',
   reportUrl: 'https://lmiacheck.ca/reports/2026-10',
   siteUrl: 'https://lmiacheck.ca',
   unsubscribeUrl: 'https://lmiacheck.ca/unsubscribe',
