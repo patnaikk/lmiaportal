@@ -486,6 +486,18 @@ def get_last_fingerprint(supabase) -> Optional[str]:
     return None
 
 
+def parse_decision_date(raw: Optional[str]) -> Optional[str]:
+    """ISO date for a feed/table/DB decision date, or None if it won't parse
+    (ESDC has published at least one impossible date, "2/29/2019")."""
+    raw = (raw or "").strip()
+    for fmt in ("%Y-%m-%d", "%B %d, %Y", "%B %d,%Y", "%d/%m/%Y"):
+        try:
+            return datetime.strptime(raw, fmt).date().isoformat()
+        except ValueError:
+            continue
+    return None
+
+
 def reconcile_removals(supabase, feed_records: list[dict]) -> tuple[list[int], list[int]]:
     """
     ESDC withdraws records as well as adding them — a decision can be published
@@ -493,18 +505,20 @@ def reconcile_removals(supabase, feed_records: list[dict]) -> tuple[list[int], l
     retracted employer stays on the site accused of a penalty the government no
     longer publishes.
 
-    Flags rows whose employer no longer appears in the feed with
+    Flags rows whose DECISION no longer appears in the feed with
     removed_from_source, and clears the flag for any that reappear. We flag
     rather than delete: people arrive from older links and newsletters and need
     the page to explain what changed.
 
-    Matching is on employer NAME only, not name+date, and that is deliberate.
-    The failure modes are not symmetric: wrongly flagging a row silently
-    retracts a real ban and under-warns a worker, while missing one leaves a
-    stale record we would catch by other means. So we only clear an accusation
-    when the employer has left the government list altogether — a blanked or
-    re-dated row (ESDC does that too: see Armour Trucking, whose date, penalty
-    and status were emptied in place) keeps its warning.
+    Matching is on employer name AND decision date. Until 2026-12-04 it was on
+    name only, on the theory that ESDC blanks or re-dates rows in place (the
+    Armour Trucking case). That case turned out to be an artifact of polling a
+    frozen copy of the feed, and name-only matching hid a real retraction:
+    Bolero Shellfish's $1,000,000 ten-year ban (2025-09-17) left the list while
+    its 2020 $2,000 fine stayed, so the ban kept showing on the site as live.
+    A genuinely re-dated row is still safe under name+date: the upsert stores
+    the new (name, date) as its own row, which carries the warning, and only
+    the stale date is flagged.
 
     Returns (newly_flagged, unflagged).
     """
@@ -512,8 +526,11 @@ def reconcile_removals(supabase, feed_records: list[dict]) -> tuple[list[int], l
         log.warning("No feed records available — skipping reconciliation.")
         return [], []
 
-    live_names = {canonical_name(r.get("bn_operating")) for r in feed_records}
-    live_names.discard("")
+    live_keys = {
+        (canonical_name(r.get("bn_operating")), parse_decision_date(r.get("date")))
+        for r in feed_records
+    }
+    live_keys = {k for k in live_keys if k[0]}
     today = datetime.now(timezone.utc).date().isoformat()
 
     # PostgREST caps a response at 1000 rows. Paginate — reading a truncated
@@ -525,7 +542,7 @@ def reconcile_removals(supabase, feed_records: list[dict]) -> tuple[list[int], l
         while True:
             batch = (
                 supabase.table("violators")
-                .select("id, business_operating_name, removed_from_source")
+                .select("id, business_operating_name, decision_date, removed_from_source")
                 .order("id")
                 .range(offset, offset + PAGE - 1)
                 .execute()
@@ -540,7 +557,10 @@ def reconcile_removals(supabase, feed_records: list[dict]) -> tuple[list[int], l
 
     to_flag, to_clear = [], []
     for r in rows:
-        present = canonical_name(r.get("business_operating_name")) in live_names
+        present = (
+            canonical_name(r.get("business_operating_name")),
+            parse_decision_date(r.get("decision_date")),
+        ) in live_keys
         if not present and not r.get("removed_from_source"):
             to_flag.append(r["id"])
         elif present and r.get("removed_from_source"):
@@ -642,13 +662,7 @@ def build_record(raw: dict, headers: list[str]) -> dict:
 
     compliance_status, ineligible_until = parse_compliance_status(raw_status)
 
-    decision_date = None
-    for fmt in ("%Y-%m-%d", "%B %d, %Y", "%B %d,%Y", "%d/%m/%Y"):
-        try:
-            decision_date = datetime.strptime(raw_date.strip(), fmt).date()
-            break
-        except ValueError:
-            continue
+    decision_date = parse_decision_date(raw_date)
 
     penalty_amount = ""
     ban_duration   = None
@@ -668,7 +682,7 @@ def build_record(raw: dict, headers: list[str]) -> dict:
         "address":                 g("Address"),
         "province":                "",
         "reasons":                 g("Reason(s)", "Reasons"),
-        "decision_date":           str(decision_date) if decision_date else None,
+        "decision_date":           decision_date,
         "penalty_raw":             raw_penalty,
         "penalty_amount":          penalty_amount,
         "ban_duration":            ban_duration,

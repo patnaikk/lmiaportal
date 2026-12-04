@@ -19,7 +19,7 @@ import { RESTRICTED_CMAS_TO_2027_01_07 } from '@/lib/policy-changes'
  * to, because it was previously duplicated in the send route and the preview
  * page and silently drifted out of sync between them.
  */
-export const SUBJECT = 'October 2026: a record 131 employers penalised \u2014 12 banned, $2.8 million in fines'
+export const SUBJECT = 'November 2026: two 10-year hiring bans, and two employers banned for charging workers to be hired'
 
 export interface BanHighlight {
   name: string
@@ -138,82 +138,82 @@ const defaults: Required<Omit<MonthlyReportProps, 'highlights' | 'headsUpHighlig
   headsUpHighlights: BanHighlight[]
   stats: ReportStat[]
 } = {
-  // DRAFT 2026-11-15 for the October 2026 issue. Every figure comes from the live ESDC feed after a fresh
-  // sync on 2026-11-15 (1,556 records; DB = feed). October has 131 decisions: 12 bans, 119 fines, $2,810,250.
-  // ESDC publishes late and status flips (fine -> unpaid) keep coming, so RE-PULL buildMonthlyReport('2026-10')
-  // on send day and re-check every count, total and named employer below.
-  // Re-checked 2026-11-18 against the live feed (1,559 records): totals unchanged, but 6 Oct-08 fines flipped to
-  // unpaid (1332616 BC, 1274185 BC, Divine Roadline, Habesha, KFC Wabamun, Fine Craft Kitchens). Copy updated.
-  monthLabel: 'October 2026',
-  newBansCount: 12,
-  topProvince: 'ON',
+  // DRAFT 2026-12-04 for the November 2026 issue. Every figure comes from the DB after the 2026-12-03 sync
+  // (1,571 feed records; 1,572 live DB rows). November so far: 24 decisions, 5 bans (two 10-year), 19 fines, $579,000.
+  // The latest November decision on the feed is dated Nov 23, so late-November decisions are still landing.
+  // RE-PULL on send day (target Dec 10-14): November totals, top 5, provinces, October unpaid count, and whether
+  // Onoway Petro Canada (ban ended Dec 2) and Les Constructions Gaballero (Dec 14) have changed status.
+  monthLabel: 'November 2026',
+  newBansCount: 5,
+  topProvince: 'BC',
   expiringCount: 2,
   stats: [
-    { value: '131', label: 'Employers penalised' },
-    { value: '12', label: 'New hiring bans' },
-    { value: '$2.81M', label: 'In penalties' },
+    { value: '24', label: 'Employers penalised so far' },
+    { value: '5', label: 'New hiring bans' },
+    { value: '$579K', label: 'In penalties' },
   ],
   highlights: [
     {
-      name: 'Groupe AMS',
-      penalty: '$198,250',
-      note: 'Boisbriand, QC — fined, the largest penalty this month; was not actually operating the business, job not as offered, broke employment law',
-      url: 'https://lmiacheck.ca/employer/groupe-ams',
+      name: 'Mantra Fine Indian Cuisine',
+      penalty: '$115,000',
+      note: 'Victoria, BC — banned for ten years, until November 2036; was not actually operating the business, pay or conditions did not match the offer, did not cooperate with inspectors',
+      url: 'https://lmiacheck.ca/employer/mantra-fine-indian-cuisine',
     },
     {
-      name: '1332616 BC Ltd.',
-      penalty: '$179,000',
-      note: 'Surrey, BC — fined, now listed as unpaid, so it cannot hire; was not actually operating the business, pay or conditions did not match the offer, no health insurance for workers',
-      url: 'https://lmiacheck.ca/employer/1332616-bc-ltd',
+      name: 'CIO Intellectual Innovation Corp',
+      penalty: '$95,000',
+      note: 'Vancouver, BC — banned for five years, until November 2031; charged workers fees for being hired, pay or conditions did not match the offer',
+      url: 'https://lmiacheck.ca/employer/cio-intellectual-innovation-corp',
     },
     {
-      name: '1142471 BC Ltd.',
-      penalty: '$156,000',
-      note: 'Chilliwack, BC — banned until October 2027; pay or conditions did not match the offer, no health insurance for workers',
-      url: 'https://lmiacheck.ca/employer/1142471-bc-ltd',
+      name: 'Benie Delivery',
+      penalty: '$70,000',
+      note: 'Fredericton, NB — banned until November 2027; charged workers fees for being hired and did not stop recruiters charging them',
+      url: 'https://lmiacheck.ca/employer/benie-delivery',
     },
     {
-      name: '1274185 BC Ltd.',
-      penalty: '$135,000',
-      note: 'Surrey, BC — fined, now listed as unpaid, so it cannot hire; was not actually operating the business, no health insurance for workers',
-      url: 'https://lmiacheck.ca/employer/1274185-bc-ltd',
+      name: 'Helios Learning Point Society',
+      penalty: '$60,000',
+      note: 'North Vancouver, BC — banned for ten years, until November 2036; did not keep the workplace free of abuse',
+      url: 'https://lmiacheck.ca/employer/helios-learning-point-society',
     },
     {
-      name: 'Fresh Flora Greenhouse Ltd.',
-      penalty: '$131,000',
-      note: 'Edmonton, AB — fined; was not actually operating the business the workers were hired for',
-      url: 'https://lmiacheck.ca/employer/fresh-flora-greenhouse-ltd',
+      name: 'PK Woodwork & Carpentry Ltd.',
+      penalty: '$52,000',
+      note: 'Edmonton, AB — fined; was not actually operating the business, pay or conditions did not match the offer, did not meet or give documents to inspectors',
+      url: 'https://lmiacheck.ca/employer/pk-woodwork-carpentry-ltd',
     },
   ],
-  highlightsLabel: 'OCTOBER DECISIONS · 12 BANNED · 119 FINED',
+  highlightsLabel: 'NOVEMBER DECISIONS SO FAR · 5 BANNED · 19 FINED',
   highlightsNote:
-    'October was the busiest month on the government’s list, which goes back to 2016. 131 employers were penalised, nearly double the previous high and seven times September. Twelve were banned from hiring foreign workers, four of them for five years. The other 119 were fined. A fined employer that does not pay loses the right to hire. Six of October’s fines, including two of the five largest below, are already listed as unpaid, so those six employers cannot hire foreign workers. Most fines were small (80 of the 131 were $10,000 or less), but seven were over $100,000. The five largest penalties are below. All 131 are on the site.',
-  reportUrl: 'https://lmiacheck.ca/reports/2026-10',
+    'These are the November decisions the government has published so far: 24 employers and $579,000 in penalties. Five were banned from hiring foreign workers. Two of those bans are for ten years, which is rare: the government’s list shows only four other ten-year bans. The other 19 employers were fined. Most fines were small (14 of the 24 were $10,000 or less). The government publishes decisions weeks late, so November’s numbers will grow. The five largest penalties are below. All 24 are on the site.',
+  reportUrl: 'https://lmiacheck.ca/reports/2026-11',
   siteUrl: 'https://lmiacheck.ca',
   unsubscribeUrl: 'https://lmiacheck.ca/unsubscribe',
   helpOrgName: 'Migrant Workers Alliance for Change',
   helpOrgUrl: 'https://migrantworkersalliance.org',
   logoUrl: 'https://lmiacheck.ca/email/canada-flag.png',
   patternText:
-    '47 of October’s 131 employers were penalised because they were not actually operating the business the worker was hired for. That covers four of the five largest penalties and $1.68 million, about 60% of all penalties this month. In plain words, the job was on paper only. The worker arrives and the restaurant, farm or trucking company is not running, or it never needed them. A worker in that position can end up unpaid, or pressured into illegal work elsewhere to “repay” the employer. You can check before you go. Look the business address up on a map, including street view. Ask for a video call from the workplace during working hours. Search the company name on your provincial business registry. Ask the employer what you will do on your first day and who you will report to. A real employer can answer all of this easily. If they get vague, or annoyed that you asked, take that seriously.',
+    'Two of November’s five bans included charging workers money to be hired. CIO Intellectual Innovation Corp in Vancouver was fined $95,000 and banned for five years. Benie Delivery in Fredericton was fined $70,000 and banned for a year, partly because it did not make sure its recruiters weren’t charging workers either. We wrote about this rule in September: an employer cannot charge you for an LMIA or for recruitment, and it is responsible if a recruiter or agency it uses charges you. These two cases show the government enforces that rule with hiring bans, not only fines. If you paid anyone for a Canadian job, keep every receipt and message, even after you start work. They are your evidence if you report it. The most common reason this month was different: 14 of the 24 employers did not hand over documents when inspectors asked for them.',
   previewText:
-    'The busiest month on the government’s list: 131 employers penalised. Plus the job that exists only on paper, and 6,500 employers newly approved to hire.',
-  scamTitle: 'Selling “LMIA jobs” for Express Entry points after the November 3 change',
+    'Two employers banned for ten years, two banned for charging workers to be hired, and a correction on last month’s expiring bans.',
+  scamTitle: 'A church, school or charity name is not a background check',
   scamParagraphs: [
-    'Express Entry changed on November 3, 2026, and job offers count again, but only for well-paid jobs. A full-time job offer lasting at least a year in a high-wage occupation can add 50, 70 or 100 points, depending on how far above the median wage it pays. A low-wage job offer adds nothing. You also no longer need an LMIA for an Express Entry job offer. And you get points for a job offer or for Canadian work experience, whichever is higher, never both.',
-    'Expect scammers to use the change. Someone selling you an “LMIA job” for Express Entry points is selling something you don’t need: the LMIA isn’t required, and a low-wage job earns no points. An immigration officer also checks that the offer is genuine. Buying a job is never legal either: an employer can’t charge you for an LMIA or for recruitment. A job you paid for is often tied to a business that isn’t really operating, the pattern behind most of this month’s penalties. If anyone asks you for money in exchange for a job offer, an LMIA or “points”, keep the messages and receipts and don’t pay.',
+    'Two of November’s penalties went to employers whose names sound like the last place you would expect trouble. Helios Learning Point Society in North Vancouver was banned for ten years for failing to keep its workplace free of abuse. Freedom Worship Centre in Brampton was fined $30,000 because it was not actually operating the business the worker was hired for. We are not saying either one was a scam. We are saying the name told a worker nothing.',
+    'A religious, educational or community name lowers people’s guard, and scammers know it. A worker can also feel they can’t complain about a place of worship or a community group. Check these employers exactly as you would check a trucking company: look them up on our site, confirm the address is a real workplace, ask for a video call from the workplace during working hours, and never pay for the job.',
   ],
   sinceLastIssueParagraphs: [
-    'Last month we reported 2 bans and 16 fines for September. Six of those 16 fined employers are now listed as “Ineligible – unpaid monetary penalty”, owing $455,250 between them. That includes the largest fine we named, 1366043 BC Ltd. ($268,000), and Ô Saine Terre ($127,750). It is the same thing that happened to August’s employers. A fine on the day we write to you can be a ban a few weeks later.',
-    'Polar Bear Ice Services (Surrey, BC) and Résidence Le Coulongeois (Québec City) reached the end of their ban periods on October 25 and 31. The government list still shows each one as “Ineligible until” those dates, which have now passed. Unlike Kowalski Accounting and Rock Rover Transport in September, neither has been moved to “unpaid penalty”. ESDC does not publish whether a fine has been paid, so we can’t confirm it. Unless the list changes, both can hire again. Kowalski and Rock Rover are still listed as unpaid and still cannot hire.',
+    'First, a correction. Last month we wrote that Polar Bear Ice Services (Surrey, BC) and Résidence Le Coulongeois (Québec City) could hire again once their bans ended, unless the government’s list changed. It changed. Between November 19 and 26 the government moved both to “Ineligible – unpaid monetary penalty”, so neither can hire foreign workers. Kowalski Accounting and Rock Rover Transport, which we wrote about in September, are still listed as unpaid too.',
+    'October’s fines are going the same way. When we wrote to you, six of October’s fined employers were already listed as unpaid. Five more have joined them: Groupe AMS ($198,250, October’s largest penalty), Beaver Creek Vineyard ($85,000), Zaiqa Halal BBQ Restaurant and Sweets ($45,750), Vista Valley Farm ($30,250) and Alleghanys Maple Farms ($15,000). That makes 11 October employers who cannot hire because a fine is unpaid, owing $883,250. Three of the five largest penalties we named are now unpaid.',
+    'It works the other way too. LD Trans Line (Brampton, ON, fined $71,000 in January 2025) and Rebel Drywall (Abbotsford, BC, $750 in August) had been listed as unpaid and are now listed as eligible to hire, which suggests the fines were paid. Of the two people (not businesses) whose five-year bans ended in November, one is now listed as eligible and the other as unpaid. An employer’s status can change in either direction, so check again right before you sign or pay anything.',
   ],
   headsUpText:
-    'Two employers listed under personal names, not businesses, reached the end of their five-year bans in November. In December, two businesses’ bans are due to end. Onoway Petro Canada in Onoway, AB on December 2: its one-year ban included a finding of abuse in the workplace. Les Constructions Gaballero in Saint-Jean-sur-Richelieu, QC on December 14, after a five-year ban. Each can hire again only if its fine has been paid. A past ban is a reason for extra care, never reassurance.',
+    'Onoway Petro Canada reached the end of its one-year ban on December 2; that ban included a finding of abuse in the workplace. When we last checked, the government’s list had not updated it. Les Constructions Gaballero reaches the end of a five-year ban on December 14. In January, Arora Technologies in Langley, BC reaches the end of its one-year ban on January 30. As the correction below shows, the end of a ban period does not mean an employer can hire. If a fine is unpaid, the employer stays ineligible. A past ban is a reason for extra care, never reassurance.',
   headsUpHighlights: [
     {
       name: 'Onoway Petro Canada',
       penalty: '$32,500',
-      note: 'Onoway, AB — ban period ends 2 December; included a finding of abuse in the workplace',
+      note: 'Onoway, AB — ban period ended 2 December; not yet updated on the list',
       url: 'https://lmiacheck.ca/employer/onoway-petro-canada',
     },
     {
@@ -222,37 +222,42 @@ const defaults: Required<Omit<MonthlyReportProps, 'highlights' | 'headsUpHighlig
       note: 'Saint-Jean-sur-Richelieu, QC — five-year ban ends 14 December; pay or conditions did not match the offer',
       url: 'https://lmiacheck.ca/employer/les-constructions-gaballero',
     },
+    {
+      name: 'Arora Technologies',
+      penalty: '$25,000',
+      note: 'Langley, BC — one-year ban ends 30 January; was not actually operating the business',
+      url: 'https://lmiacheck.ca/employer/arora-technologies',
+    },
   ],
-  // No new rule news in October; the restricted-city list runs to 2027-01-07 and ESDC publishes the next on 2027-01-08.
-  ruleChange: null,
-  dataUpdate: {
-    eyebrow: 'NEW GOVERNMENT DATA · APRIL TO JUNE 2026',
-    title: '6,500 employers approved to hire foreign workers in April–June 2026',
+  // Verified 2026-12-04 against ESDC's 2026-11-06 news release on canada.ca. The /rule-changes entry for it was added
+  // 2026-12-04 in lib/policy-changes.ts and must be DEPLOYED (same commit as this template) before sending.
+  ruleChange: {
+    eyebrow: 'RULE CHANGE · NOVEMBER 6, 2026',
+    title: 'Low-wage LMIAs can now last up to two years',
     paragraphs: [
-      'On October 30 the government published its list of employers approved for LMIAs from April to June 2026. It is now searchable on our site: 9,066 approved LMIAs for 21,515 positions at about 6,500 employers. Most were farm jobs. Harvesting labourers alone made up 7,509 positions, followed by livestock labourers, nursery and greenhouse workers, and truck drivers. Quebec had the most positions (7,771), then Ontario (5,683) and British Columbia (3,850).',
-      'Low-wage approvals fell by more than a third from the quarter before, from 8,009 positions to 4,980. Fewer low-wage jobs are being approved, so be wary of anyone who promises you one.',
-      'An approval is not a clean record. At least three employers on this April–June approval list were fined in October. Oxford Berry Farm (Oxford, NS) was fined $9,000, partly because pay or conditions did not match the offer. Vancouver Freeze Dry (Langley, BC) was fined $10,000 for not handing over documents. Worldwide Satellite (Bradford, ON) was fined $13,000 for both. An approval tells you the job was approved, not how the employer treated its workers afterwards. Check the penalty list too, even for an employer you know was approved.',
+      'On November 6 the government changed the low-wage stream. An LMIA applied for on or after that date can now cover up to two years of work, up from one. The announcement is about the LMIA. It does not say your work permit will last two years, so check the dates on the permit itself.',
+      'Early childhood educators and assistants were added to the jobs that can still be approved in cities where unemployment is 6% or higher, alongside farm work, construction, food manufacturing, hospitals, nursing homes and some caregiver jobs. The current list of those cities runs until January 7, and the government is due to publish the next one on January 8. More changes are planned for March 1, 2027 in provinces that choose to take part, including letting some employers fill up to 15% of their workforce through the low-wage stream, up from 10%.',
+      'Expect recruiters to advertise “two-year LMIA jobs”. A longer LMIA is still the employer’s cost. Nobody may charge you for it.',
     ],
-    linkUrl: 'https://lmiacheck.ca',
-    linkLabel: 'Check any employer — free',
+    linkUrl: 'https://lmiacheck.ca/rule-changes',
+    linkLabel: 'See all recent rule changes',
   },
+  // No new approvals data since the 2026-Q2 release on Oct 30; Q3 2026 had not been published as of 2026-12-04.
+  dataUpdate: null,
   positiveCount: '43,000',
   positiveQuarter: 'January 2025 to June 2026',
-  expiringNextMonthCount: 2,
-  nextMonthLabel: 'December',
+  expiringNextMonthCount: 1,
+  nextMonthLabel: 'January',
   provincialBreakdownLabel: 'EMPLOYERS PENALISED BY PROVINCE',
   provincialBreakdown: [
-    // Hand-checked 2026-11-15: reports.ts's address parser misses "Gatineau, Québec", "Edmonton AB" (no comma) and
-    // "Lawrencetown, NS", so its own table says AB22/QC9/NS3. Of the 131, one has no address and one is in Minnesota.
-    { province: 'ON', count: 48 },
-    { province: 'BC', count: 31 },
-    { province: 'AB', count: 23 },
-    { province: 'QC', count: 10 },
-    { province: 'SK', count: 5 },
-    { province: 'NB', count: 5 },
-    { province: 'NS', count: 4 },
-    { province: 'MB', count: 2 },
-    { province: 'NT', count: 1 },
+    // lib/province.ts resolves all 24 November addresses.
+    { province: 'BC', count: 9 },
+    { province: 'ON', count: 7 },
+    { province: 'AB', count: 3 },
+    { province: 'NB', count: 2 },
+    { province: 'NS', count: 1 },
+    { province: 'SK', count: 1 },
+    { province: 'QC', count: 1 },
   ],
 }
 

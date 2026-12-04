@@ -64,6 +64,20 @@ export const RESTRICTED_CMAS_NEXT_UPDATE = '2027-01-08'
 
 export const POLICY_CHANGES: PolicyChange[] = [
   {
+    // Verified 2026-12-04 against the ESDC news release dated 2026-11-06.
+    date: '2026-11-06',
+    title: 'Low-wage LMIAs can now cover up to two years',
+    meaning:
+      'Low-wage LMIA applications submitted on or after November 6, 2026 can cover up to two years of work, up from one. The announcement is about the LMIA only: it does not say the work permit will last two years, so check the dates on the permit itself. Early childhood educators and assistants were also added to the jobs that can still be approved in cities where unemployment is 6% or higher, alongside farm work, construction, food manufacturing, hospitals, nursing homes and some caregiver jobs. More changes are planned for March 1, 2027 in provinces and territories that choose to take part, including letting some employers fill up to 15% of their workforce through the low-wage stream, up from 10%.',
+    fraudAngle:
+      'Expect recruiters to advertise "two-year LMIA jobs". A longer LMIA is still the employer\'s cost, and nobody may charge you for it. An LMIA applied for before November 6 is still limited to one year, so a recruiter promising two years on an older application is wrong.',
+    impact: 'important',
+    sourceLabel: 'ESDC — targeted reforms to the TFW Program (Nov 6, 2026)',
+    sourceUrl:
+      'https://www.canada.ca/en/employment-social-development/news/2026/11/government-of-canada-announces-targeted-reforms-to-the-temporary-foreign-worker-program-to-respond-to-labour-market-needs.html',
+    nextReview: '2027-03-01',
+  },
+  {
     date: '2026-10-09',
     title: '30 cities are closed to low-wage LMIA applications through January 7, 2027',
     meaning:
