@@ -20,6 +20,7 @@ const staticRoutes = [
   { path: '/reference', priority: 0.6, changeFreq: 'monthly' },
   { path: '/help/i-paid', priority: 0.6, changeFreq: 'monthly' },
   { path: '/about', priority: 0.5, changeFreq: 'monthly' },
+  { path: '/contact', priority: 0.4, changeFreq: 'yearly' },
   { path: '/questions', priority: 0.8, changeFreq: 'monthly' },
   { path: '/spot-lmia-fraud', priority: 0.7, changeFreq: 'monthly' },
   { path: '/verify-lmia', priority: 0.7, changeFreq: 'monthly' },

@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import EmployerInput from '@/components/EmployerInput'
+import { track } from '@/lib/analytics'
 
 const PROVINCES = [
   { code: 'AB', name: 'Alberta' },
@@ -38,6 +39,15 @@ export default function CheckForm() {
   const [fee, setFee] = useState('')
   const [delivery, setDelivery] = useState('')
   const [showOptional, setShowOptional] = useState(false)
+  const [started, setStarted] = useState(false)
+
+  // GA4 check_start: first time the visitor touches any field. Unlike GA4's
+  // automatic form_start, this fires only for the /check form.
+  function handleFirstTouch() {
+    if (started) return
+    setStarted(true)
+    track('check_start')
+  }
 
   const canSubmit = employerDisplay.trim().length >= 3 && fee !== '' && delivery !== '' && !loading
 
@@ -46,6 +56,15 @@ export default function CheckForm() {
     if (!canSubmit) return
     setLoading(true)
     window.scrollTo({ top: 0, behavior: 'instant' })
+
+    track('check_submit', {
+      province: province || 'none',
+      has_city: city.trim().length > 0,
+      has_wage: wage.trim().length > 0,
+      has_job_title: jobTitle.trim().length > 0,
+      fee_answer: fee,
+      delivery_answer: delivery,
+    })
 
     const params = new URLSearchParams()
     params.set('employer', employerSearchAs.trim() || employerDisplay.trim())
@@ -70,7 +89,7 @@ export default function CheckForm() {
     'flex items-center gap-2.5 px-4 py-3 border rounded-lg cursor-pointer transition-colors text-sm font-medium'
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+    <form onSubmit={handleSubmit} onFocusCapture={handleFirstTouch} onClickCapture={handleFirstTouch} className="space-y-6" noValidate>
 
       {/* Section 1 — Employer */}
       <div className="space-y-4">

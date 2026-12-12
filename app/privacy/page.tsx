@@ -11,10 +11,10 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 }
 
-const EFFECTIVE_DATE = 'May 30, 2026'
+const EFFECTIVE_DATE = 'December 12, 2026'
 
-function H2({ children }: { children: React.ReactNode }) {
-  return <h2 className="text-lg font-bold text-gray-900 mt-8 mb-3">{children}</h2>
+function H2({ children, id }: { children: React.ReactNode; id?: string }) {
+  return <h2 id={id} className="text-lg font-bold text-gray-900 mt-8 mb-3 scroll-mt-20">{children}</h2>
 }
 
 function P({ children }: { children: React.ReactNode }) {
@@ -98,11 +98,21 @@ export default function PrivacyPage() {
           de-identify them. Alert email addresses are kept until you unsubscribe or ask us to delete them.
         </P>
 
-        <H2>6. Cookies</H2>
+        <H2 id="cookies">6. Cookies</H2>
         <P>
-          The Site uses a small number of cookies/identifiers for analytics and basic functionality. You
-          can block or delete cookies in your browser settings; the core employer-check function works
-          without them.
+          The Site uses Google Analytics, which sets cookies (a random identifier, not your name or
+          email) so we can count visits and see which pages and tools are used, in aggregate. We do not
+          use advertising cookies. You can block or delete cookies in your browser settings, or install
+          Google&rsquo;s{' '}
+          <a
+            className="text-blue-600 underline"
+            href="https://tools.google.com/dlpage/gaoptout"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Analytics opt-out browser add-on
+          </a>
+          . The core employer-check function works the same either way.
         </P>
 
         <H2>7. Your choices and rights</H2>

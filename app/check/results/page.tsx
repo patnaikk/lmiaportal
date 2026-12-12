@@ -3,6 +3,7 @@ import QRCode from 'qrcode'
 import { verifyEmployer } from '@/lib/verify'
 import { findBenchmark, toHourly } from '@/lib/wage-benchmarks'
 import { assessOfferPolicy } from '@/lib/policy-flags'
+import TrackOnMount from '@/components/TrackOnMount'
 import Footer from '@/components/Footer'
 import ScrollToTop from '@/components/ScrollToTop'
 import Navigation from '@/components/Navigation'
@@ -340,6 +341,18 @@ export default async function CheckResultsPage({ searchParams }: PageProps) {
       <Navigation />
 
       <main className="flex-1 max-w-2xl mx-auto w-full px-4 py-6">
+
+        <TrackOnMount
+          event="check_result"
+          params={{
+            verdict: overall,
+            employer_risk: employerResult.risk,
+            red_flags: flags.filter((f) => f.severity === 'red').length,
+            yellow_flags: flags.filter((f) => f.severity === 'yellow').length,
+            city_restricted: policy.flags.some((f) => f.title.startsWith('ESDC is not processing')),
+            province: province || 'none',
+          }}
+        />
 
         {/* Back + summary */}
         <div className="mb-4 flex items-center gap-2 flex-wrap">

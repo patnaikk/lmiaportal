@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import ExternalLinkIcon from '@/components/ExternalLinkIcon'
 import FooterFeedback from '@/components/FooterFeedback'
-
 export default function Footer() {
   return (
     <footer className="bg-gray-50 mt-auto">
@@ -68,7 +67,7 @@ export default function Footer() {
           </span>
           <Link href="/about" className="underline hover:text-gray-600">About</Link>
           <Link href="/terms" className="underline hover:text-gray-600">Terms &amp; Disclaimer</Link>
-          <Link href="/privacy" className="underline hover:text-gray-600">Privacy</Link>
+          <Link href="/privacy" className="underline hover:text-gray-600">Privacy</Link>          <Link href="/contact" className="underline hover:text-gray-600">Contact</Link>
           <Link href="/updates" className="underline hover:text-gray-600">What&apos;s new</Link>
           <Link href="/owp-vw" className="underline hover:text-gray-600">Open Work Permit (OWP-VW)</Link>
           <Link href="/help/i-paid" className="underline hover:text-gray-600">I already paid</Link>

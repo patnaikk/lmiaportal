@@ -4,6 +4,7 @@ import { useState, useRef } from 'react'
 import * as XLSX from 'xlsx'
 import Navigation from '@/components/Navigation'
 import Footer from '@/components/Footer'
+import { track } from '@/lib/analytics'
 
 type RiskLevel = 'RED' | 'YELLOW' | 'GREEN' | 'GREY'
 
@@ -132,6 +133,7 @@ export default function BulkPage() {
     }
 
     setRunning(true)
+    track('bulk_run', { employer_count: employers.length, input_method: tab })
 
     try {
       const res = await fetch('/api/bulk-verify', {
@@ -141,6 +143,7 @@ export default function BulkPage() {
       })
 
       if (res.status === 429) {
+        track('bulk_limit_reached')
         setError('You have reached the limit of 3 bulk checks per day. Please try again tomorrow.')
         setRunning(false)
         return
