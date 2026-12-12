@@ -29,6 +29,7 @@ export default function CheckForm() {
   const [employerDisplay, setEmployerDisplay] = useState('')
   const [employerSearchAs, setEmployerSearchAs] = useState('')
   const [province, setProvince] = useState('')
+  const [city, setCity] = useState('')
   const [jobTitle, setJobTitle] = useState('')
   const [wage, setWage] = useState('')
   const [wagePeriod, setWagePeriod] = useState('hourly')
@@ -49,6 +50,7 @@ export default function CheckForm() {
     const params = new URLSearchParams()
     params.set('employer', employerSearchAs.trim() || employerDisplay.trim())
     if (province) params.set('province', province)
+    if (city.trim()) params.set('city', city.trim())
     if (jobTitle.trim()) params.set('job_title', jobTitle.trim())
     if (wage.trim()) {
       params.set('wage', wage.trim())
@@ -94,7 +96,7 @@ export default function CheckForm() {
         >
           <div>
             <span className="text-sm font-semibold text-gray-700">Add offer details</span>
-            <span className="text-xs text-gray-400 ml-2">optional — enables wage &amp; duration checks</span>
+            <span className="text-xs text-gray-400 ml-2">optional — enables wage, city &amp; duration checks</span>
           </div>
           <svg
             width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -149,6 +151,24 @@ export default function CheckForm() {
                   <option key={p.code} value={p.code}>{p.name}</option>
                 ))}
               </select>
+            </div>
+
+            <div>
+              <label htmlFor="city" className="block text-sm font-medium text-gray-700 mb-1">
+                City or town where you would work
+              </label>
+              <input
+                id="city"
+                type="text"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                placeholder="e.g. Brampton, Calgary"
+                className={inputClass}
+                autoComplete="off"
+              />
+              <p className="text-xs text-gray-400 mt-1">
+                Checks the offer against the cities where ESDC is not processing low-wage LMIAs
+              </p>
             </div>
 
             <div>

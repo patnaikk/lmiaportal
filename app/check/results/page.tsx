@@ -2,6 +2,7 @@ import Link from 'next/link'
 import QRCode from 'qrcode'
 import { verifyEmployer } from '@/lib/verify'
 import { findBenchmark, toHourly } from '@/lib/wage-benchmarks'
+import { assessOfferPolicy } from '@/lib/policy-flags'
 import Footer from '@/components/Footer'
 import ScrollToTop from '@/components/ScrollToTop'
 import Navigation from '@/components/Navigation'
@@ -28,6 +29,7 @@ interface PageProps {
   searchParams: {
     employer?: string
     province?: string
+    city?: string
     job_title?: string
     wage?: string
     wage_period?: string
@@ -89,6 +91,7 @@ function computeResult(flags: Flag[]): TrafficLight {
 export default async function CheckResultsPage({ searchParams }: PageProps) {
   const employer = (searchParams.employer || '').trim()
   const province = searchParams.province || undefined
+  const city = (searchParams.city || '').trim().slice(0, 80)
   const jobTitle = searchParams.job_title || ''
   const wage = searchParams.wage || ''
   const wagePeriod = searchParams.wage_period || 'hourly'
@@ -121,7 +124,7 @@ export default async function CheckResultsPage({ searchParams }: PageProps) {
   // ── Run employer database checks ─────────────────────────────────────────
   const pageParams = new URLSearchParams(
     Object.fromEntries(
-      Object.entries({ employer, province: province ?? '', job_title: jobTitle, wage,
+      Object.entries({ employer, province: province ?? '', city, job_title: jobTitle, wage,
         wage_period: wagePeriod, offer_months: offerMonths?.toString() ?? '',
         lmia_months: lmiaMonths?.toString() ?? '', fee, delivery }).filter(([, v]) => v)
     )
@@ -277,6 +280,17 @@ export default async function CheckResultsPage({ searchParams }: PageProps) {
     }
   }
 
+  // Check 9 — 2026 policy rules: low-wage city restriction + high-wage line
+  const parsedWage = wage ? parseFloat(wage) : NaN
+  const policy = assessOfferPolicy({
+    province,
+    city,
+    hourlyWage: isNaN(parsedWage) ? undefined : toHourly(parsedWage, wagePeriod),
+    jobTitle,
+    lmiaMonths,
+  })
+  flags.push(...policy.flags)
+
   // ── Overall result ────────────────────────────────────────────────────────
   const overall = computeResult(flags)
 
@@ -341,6 +355,7 @@ export default async function CheckResultsPage({ searchParams }: PageProps) {
           <span className="text-gray-300">|</span>
           <span className="text-sm text-gray-600">
             <strong className="text-gray-900">{employer}</strong>
+            {city && <>, {city}</>}
             {province && <>, {provinceNames[province] || province}</>}
             {jobTitle && <> · {jobTitle}</>}
           </span>
@@ -443,6 +458,39 @@ export default async function CheckResultsPage({ searchParams }: PageProps) {
                       >
                         Official link →
                       </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Policy notes — informational, never affect the traffic light */}
+        {policy.notes.length > 0 && (
+          <div className="space-y-3 mb-5">
+            <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-widest">Good to know</h2>
+            {policy.notes.map((note, i) => (
+              <div key={i} className="p-4 bg-indigo-50 rounded-2xl">
+                <div className="flex items-start gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-indigo-100 flex items-center justify-center flex-shrink-0" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4F46E5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+                    </svg>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-indigo-900">{note.title}</p>
+                    <p className="text-sm text-indigo-800 mt-1 leading-relaxed">{note.detail}</p>
+                    {note.href && (
+                      note.href.startsWith('/') ? (
+                        <Link href={note.href} className="mt-2 inline-flex text-xs font-semibold text-indigo-700 underline hover:text-indigo-900">
+                          {note.hrefLabel || 'Learn more'} →
+                        </Link>
+                      ) : (
+                        <a href={note.href} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex text-xs font-semibold text-indigo-700 underline hover:text-indigo-900">
+                          {note.hrefLabel || 'Official link'} →
+                        </a>
+                      )
                     )}
                   </div>
                 </div>
