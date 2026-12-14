@@ -195,7 +195,7 @@ export default async function HomePage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
           {[
             { n: '1', label: 'Enter the employer name', sub: 'From your job offer or recruitment message' },
-            { n: '2', label: 'We check government records', sub: 'Official ESDC data, updated quarterly' },
+            { n: '2', label: 'We check government records', sub: 'Official ESDC data: approvals, refusals and the banned list' },
             { n: '3', label: 'Get a clear result', sub: 'Approved LMIAs · Caution · Not found · Banned' },
           ].map(({ n, label, sub }) => (
             <div key={n} className="flex sm:flex-col items-start sm:items-center gap-3 sm:gap-3 sm:text-center">

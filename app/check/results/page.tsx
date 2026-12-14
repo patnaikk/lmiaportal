@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import QRCode from 'qrcode'
 import { verifyEmployer } from '@/lib/verify'
+import { getRefusalHistory } from '@/lib/refusals'
+import RefusalHistory from '@/components/RefusalHistory'
 import { findBenchmark, toHourly } from '@/lib/wage-benchmarks'
 import { assessOfferPolicy } from '@/lib/policy-flags'
 import TrackOnMount from '@/components/TrackOnMount'
@@ -136,6 +138,7 @@ export default async function CheckResultsPage({ searchParams }: PageProps) {
     verifyEmployer(employer, undefined, province, 'check'),
     generateQR(pageUrl),
   ])
+  const refusals = await getRefusalHistory(employer, employerResult)
 
   // ── Build flags ───────────────────────────────────────────────────────────
   const flags: Flag[] = []
@@ -527,6 +530,12 @@ export default async function CheckResultsPage({ searchParams }: PageProps) {
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {refusals && (
+          <div className="mb-5">
+            <RefusalHistory history={refusals} employerName={employerResult.positiveMatches[0]?.employer_name || employer} />
           </div>
         )}
 

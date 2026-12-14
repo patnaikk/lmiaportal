@@ -7,6 +7,8 @@ import RiskIndicator from '@/components/RiskIndicator'
 import ViolationDetail from '@/components/ViolationDetail'
 import RetractionNotice from '@/components/RetractionNotice'
 import MatchedData from '@/components/MatchedData'
+import RefusalHistory from '@/components/RefusalHistory'
+import { getRefusalHistory } from '@/lib/refusals'
 import NextSteps from '@/components/NextSteps'
 import EmailCapture from '@/components/EmailCapture'
 import ShareComponent from '@/components/ShareComponent'
@@ -60,6 +62,7 @@ export default async function ResultsContent({ employer, city, province, canonic
     verifyEmployer(employer, city, province, origin),
     generateQR(employer, city, province),
   ])
+  const refusals = await getRefusalHistory(employer, result)
   const employerNormalized = normalizeEmployerName(employer)
 
   // Use the matched government-record name (not the raw search term) anywhere we
@@ -248,6 +251,8 @@ export default async function ResultsContent({ employer, city, province, canonic
         {result.positiveMatches.length > 0 && (
           <MatchedData matches={result.positiveMatches} />
         )}
+
+        {refusals && <RefusalHistory history={refusals} employerName={matchedEmployerName} />}
 
         {/* Email capture — placed high so we capture intent before users scroll away.
             "Keep watching" (GREY), "alert me if ban changes" (RED), "notify on status

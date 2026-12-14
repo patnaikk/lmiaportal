@@ -287,6 +287,71 @@ def ingest_positive_lmia(file_path: str, quarter: str):
     print(f'Done. {len(records)} employers loaded for quarter {quarter}.')
 
 
+def ingest_negative_lmia(file_path: str, quarter: str):
+    """
+    Ingest ESDC's quarterly Negative LMIA Employers List (same layout as the
+    positive file, but the count columns are Requested LMIAs / Requested Positions).
+    """
+    if not re.fullmatch(r'\d{4}-Q[1-4]', quarter):
+        sys.exit(f'ERROR: --quarter must look like 2025-Q3 (got {quarter!r})')
+    existing = (
+        supabase_client.table('negative_lmia')
+        .select('id', count='exact')
+        .eq('quarter', quarter)
+        .limit(1)
+        .execute()
+    )
+    if existing.count:
+        sys.exit(f'ERROR: {existing.count} rows for {quarter} are already loaded. '
+                 'Delete them first if you really mean to reload this quarter.')
+
+    df = pd.read_excel(file_path, header=None)
+    df.columns = df.iloc[1]
+    df = df.iloc[2:].reset_index(drop=True)
+    df.columns = [str(c).strip() if pd.notna(c) else '' for c in df.columns]
+
+    def to_int(v):
+        try:
+            return int(float(v or 0))
+        except (ValueError, TypeError):
+            return 0
+
+    records = []
+    for _, row in df.iterrows():
+        employer = str(row.get('Employer', '') or '').strip()
+        if not employer or employer.lower() == 'nan':
+            continue
+        address = str(row.get('Address', '') or '').strip()
+        city = address.split(',')[0].strip() if ',' in address else ''
+        pm = re.search(r'([A-Za-z]\d[A-Za-z]\s?\d[A-Za-z]\d)', address)
+        raw_occ = str(row.get('Occupation', '') or '').strip()
+        noc_code, occ_title = '', raw_occ
+        if '-' in raw_occ:
+            head, tail = raw_occ.split('-', 1)
+            if head.strip().isdigit():
+                noc_code, occ_title = head.strip(), tail.strip()
+        records.append({
+            'province':            str(row.get('Province/Territory', '') or '').strip(),
+            'program_stream':      str(row.get('Program Stream', '') or '').strip(),
+            'employer_name':       employer,
+            'employer_normalized': normalize_name(employer),
+            'address':             address,
+            'city':                city,
+            'noc_code':            noc_code,
+            'occupation_title':    occ_title,
+            'incorporate_status':  str(row.get('Incorporate Status', '') or '').strip(),
+            'refused_lmias':       to_int(row.get('Requested LMIAs')),
+            'refused_positions':   to_int(row.get('Requested Positions')),
+            'postal_code':         pm.group(1).upper() if pm else '',
+            'quarter':             quarter,
+        })
+
+    print(f'Ingesting {len(records)} refused-LMIA rows for {quarter}...')
+    for i in range(0, len(records), 500):
+        supabase_client.table('negative_lmia').insert(records[i:i + 500]).execute()
+    print(f'Done. {len(records)} rows loaded for {quarter}.')
+
+
 def ingest_violators(file_path: str):
     """
     Ingest the non-compliant employers list.
@@ -392,13 +457,17 @@ def main():
     parser = argparse.ArgumentParser(description='LMIA Check data ingestion script')
     parser.add_argument('--file', required=True, help='Path to the Excel or CSV file')
     parser.add_argument('--quarter', help='Quarter string for positive LMIA (e.g. 2025-Q3)')
-    parser.add_argument('--type', choices=['positive', 'violators'], default='positive',
+    parser.add_argument('--type', choices=['positive', 'negative', 'violators'], default='positive',
                         help='Type of data to ingest (default: positive)')
 
     args = parser.parse_args()
 
     if args.type == 'violators':
         ingest_violators(args.file)
+    elif args.type == 'negative':
+        if not args.quarter:
+            sys.exit('ERROR: --quarter is required for negative LMIA ingestion')
+        ingest_negative_lmia(args.file, args.quarter)
     else:
         if not args.quarter:
             sys.exit('ERROR: --quarter is required for positive LMIA ingestion (e.g. --quarter 2025-Q3)')
