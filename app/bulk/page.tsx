@@ -5,6 +5,7 @@ import * as XLSX from 'xlsx'
 import Navigation from '@/components/Navigation'
 import Footer from '@/components/Footer'
 import { track } from '@/lib/analytics'
+import ConsultantInterest from '@/components/ConsultantInterest'
 
 type RiskLevel = 'RED' | 'YELLOW' | 'GREEN' | 'GREY'
 
@@ -507,6 +508,10 @@ export default function BulkPage() {
             </div>
           </div>
         )}
+
+        <div className="mt-10">
+          <ConsultantInterest />
+        </div>
 
       </main>
       <Footer />
