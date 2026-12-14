@@ -19,6 +19,12 @@ export const metadata: Metadata = {
 
 const updates: { date: string; items: React.ReactNode[] }[] = [
   {
+    date: 'December 14, 2026',
+    items: [
+      'New: Refused LMIA history. When an employer name exactly matches an entry on ESDC\'s published Negative LMIA Employers List, results now show how many LMIA applications were refused and for which occupations (January 2025 to June 2026). A refusal is not a finding of wrongdoing; LMIAs are refused for many reasons, and this is shown for context only. It does not change the result.',
+    ],
+  },
+  {
     date: 'June 11, 2026',
     items: [
       'Compliance: Updated all result descriptions and status labels to use official Government of Canada (ESDC) language. Result verdict "Banned" now reads "Non-Compliant"; status descriptions use "ineligible to hire" instead of "banned from hiring" and "outstanding monetary penalty" instead of "unpaid penalty". Language now mirrors government data exactly as published — we beautify and present, we don\'t characterize.',

@@ -196,7 +196,7 @@ export default async function HomePage() {
           {[
             { n: '1', label: 'Enter the employer name', sub: 'From your job offer or recruitment message' },
             { n: '2', label: 'We check government records', sub: 'Official ESDC data: approvals, refusals and the banned list' },
-            { n: '3', label: 'Get a clear result', sub: 'Approved LMIAs · Caution · Not found · Banned' },
+            { n: '3', label: 'Get a clear result', sub: 'Approved LMIAs · Refusal history · Caution · Not found · Banned' },
           ].map(({ n, label, sub }) => (
             <div key={n} className="flex sm:flex-col items-start sm:items-center gap-3 sm:gap-3 sm:text-center">
               <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
