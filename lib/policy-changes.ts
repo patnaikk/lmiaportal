@@ -3,7 +3,7 @@
 // Distinct from app/updates (the product changelog). This tracks what ESDC/IRCC
 // changed, for workers who need to know how the rules moved — not what we shipped.
 //
-// Each entry is dated and carries an official source. Verified 2026-10-12.
+// Each entry is dated and carries an official source. Last verified 2026-12-14.
 
 export type PolicyImpact = 'critical' | 'important' | 'context'
 
@@ -64,6 +64,19 @@ export const RESTRICTED_CMAS_NEXT_UPDATE = '2027-01-08'
 
 export const POLICY_CHANGES: PolicyChange[] = [
   {
+    // Verified 2026-12-14 against ESDC's high-wage and low-wage program requirements pages (both updated 2026-12-09).
+    date: '2026-12-09',
+    title: 'Job Bank\'s Job Match tool has ended',
+    meaning:
+      'Job Bank discontinued its Job Match service on December 9, 2026, and ESDC no longer considers use of Job Match when it assesses an LMIA application. Employers still have to meet every other advertising and recruitment requirement, including considering applicants who apply through Job Bank\'s Direct Apply. Both the high-wage and low-wage streams are covered.',
+    fraudAngle:
+      'This changes how employers search for candidates, not what they must prove. The advertising and recruitment steps are still required before an LMIA is issued, so anyone who says those steps can be skipped or shortened because of this change is wrong.',
+    impact: 'context',
+    sourceLabel: 'ESDC — program requirements for low-wage positions',
+    sourceUrl:
+      'https://www.canada.ca/en/employment-social-development/services/foreign-workers/median-wage/low/requirements.html',
+  },
+  {
     // Verified 2026-12-04 against the ESDC news release dated 2026-11-06.
     date: '2026-11-06',
     title: 'Low-wage LMIAs can now cover up to two years',
@@ -102,10 +115,11 @@ export const POLICY_CHANGES: PolicyChange[] = [
       'https://www.canada.ca/en/employment-social-development/services/foreign-workers/median-wage/low/requirements.html',
   },
   {
-    date: '2026-10-07',
-    title: 'High-wage LMIAs now take about 98 business days to process',
+    // Verified 2026-12-14 against the ESDC processing-times table (November 2026 figures).
+    date: '2026-12-14',
+    title: 'High-wage LMIAs now take about 108 business days to process',
     meaning:
-      'ESDC publishes average LMIA processing times every month. For September 2026: high-wage stream 98 business days, low-wage stream 82, permanent residence stream 79, agricultural stream 22, Seasonal Agricultural Worker Program 7, Global Talent Stream 9. Business days exclude weekends and holidays, so 98 business days is roughly four and a half months. The required advertising period is not counted in these times.',
+      'ESDC publishes average LMIA processing times every month. For November 2026: high-wage stream 108 business days (98 in September), low-wage stream 80, permanent residence stream 188, agricultural stream 19, Seasonal Agricultural Worker Program 13, Global Talent Stream 9. Business days exclude weekends and holidays, so 108 business days is roughly five months. The required advertising period is not counted in these times, and the figures can swing a lot from one month to the next.',
     fraudAngle:
       'Outside the Global Talent Stream — which is limited to specialized, mostly tech, roles — nobody can get you an LMIA in two weeks. If a recruiter promises a fast LMIA for an ordinary job, that promise does not match how long the government is actually taking.',
     impact: 'important',
