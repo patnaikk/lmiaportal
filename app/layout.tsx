@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Script from 'next/script'
 import './globals.css'
 import FraudWarningBanner from '@/components/FraudWarningBanner'
+import OutboundLinkTracker from '@/components/OutboundLinkTracker'
 export const metadata: Metadata = {
   metadataBase: new URL('https://lmiacheck.ca'),
   title: 'LMIA Check 2026 — Verify if a Canadian Job Offer is Real',
@@ -110,6 +111,7 @@ export default function RootLayout({
         </Script>
         <FraudWarningBanner />
         {children}
+        <OutboundLinkTracker />
       </body>
     </html>
   )
