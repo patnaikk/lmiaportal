@@ -3,7 +3,7 @@ import { render } from '@react-email/render'
 import { Resend } from 'resend'
 import { supabaseAdmin } from '@/lib/supabase'
 import { unsubscribeUrl } from '@/lib/unsubscribe'
-import MonthlyReport, { SUBJECT } from '@/emails/MonthlyReport'
+import YearInReview, { SUBJECT } from '@/emails/YearInReview'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -22,8 +22,8 @@ const FROM = process.env.NEWSLETTER_FROM || process.env.SYNC_EMAIL_FROM || 'LMIA
  * SAFETY: the broadcast-to-all path is BLOCKED unless confirmRealSend === "SEND-TO-ALL".
  * This prevents an accidental send to real subscribers during testing.
  *
- * NOTE: report data is currently the June defaults baked into the template.
- * Computing it live from Supabase each month is a future enhancement.
+ * The current issue is the 2026 year in review (emails/YearInReview.tsx).
+ * Regular months use emails/MonthlyReport.tsx.
  */
 export async function POST(request: NextRequest) {
   let body: { password?: string; dryRun?: boolean; testEmail?: string; confirmRealSend?: string }
@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
 
   if (body.dryRun) {
     const sampleHtml = await render(
-      <MonthlyReport unsubscribeUrl={unsubscribeUrl(SITE_URL, recipients[0])} />
+      <YearInReview unsubscribeUrl={unsubscribeUrl(SITE_URL, recipients[0])} />
     )
     return NextResponse.json({
       dryRun: true,
@@ -85,10 +85,13 @@ export async function POST(request: NextRequest) {
   }
 
   const resend = new Resend(process.env.RESEND_API_KEY)
-  const results = await Promise.allSettled(
-    recipients.map(async (email) => {
-      const html = await render(<MonthlyReport unsubscribeUrl={unsubscribeUrl(SITE_URL, email)} />)
-      return resend.emails.send({
+  // One at a time: Resend rate-limits parallel sends, and it reports a rejected
+  // email in `error` without throwing, so both must be handled to count honestly.
+  const failedRecipients: { email: string; error: string }[] = []
+  for (const email of recipients) {
+    try {
+      const html = await render(<YearInReview unsubscribeUrl={unsubscribeUrl(SITE_URL, email)} />)
+      const { error } = await resend.emails.send({
         from: FROM,
         to: email,
         subject: SUBJECT,
@@ -98,11 +101,14 @@ export async function POST(request: NextRequest) {
           'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
         },
       })
-    })
-  )
+      if (error) failedRecipients.push({ email, error: error.message })
+    } catch (e) {
+      failedRecipients.push({ email, error: e instanceof Error ? e.message : String(e) })
+    }
+    await new Promise((resolve) => setTimeout(resolve, 600))
+  }
 
-  const sent = results.filter((r) => r.status === 'fulfilled').length
-  const failed = results.length - sent
+  const failed = failedRecipients.length
 
-  return NextResponse.json({ sent, failed, total: recipients.length })
+  return NextResponse.json({ sent: recipients.length - failed, failed, total: recipients.length, failedRecipients })
 }
