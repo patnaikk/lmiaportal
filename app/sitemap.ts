@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next'
-import { supabase } from '@/lib/supabase'
-import { toSlug } from '@/lib/slug'
+import { createClient } from '@supabase/supabase-js'
+import { normalizeEmployerName } from '@/lib/normalize'
+import { fromSlug, toSlug } from '@/lib/slug'
 
 const BASE = 'https://lmiacheck.ca'
 
@@ -28,62 +29,75 @@ const staticRoutes = [
   { path: '/owp-vw', priority: 0.6, changeFreq: 'monthly' },
 ]
 
-async function getEmployerSlugs(): Promise<{ slug: string; lastMod: Date }[]> {
-  try {
-    // Banned employers — highest value canonical pages
-    const { data: violators } = await supabase
-      .from('violators')
-      .select('employer_name, ingested_at')
-      .not('employer_name', 'is', null)
-      .order('ingested_at', { ascending: false })
-      .limit(2000)
+// Its own client: lib/supabase turns Next's fetch cache off, and the sitemap
+// should be built once a day, not on every crawler request.
+const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_ANON_KEY!)
 
-    // Approved LMIA employers
-    const { data: positive } = await supabase
-      .from('positive_lmia')
-      .select('employer_name, ingested_at')
-      .not('employer_name', 'is', null)
-      .order('ingested_at', { ascending: false })
-      .limit(3000)
+const PAGE = 1000 // PostgREST's silent row cap
+const PARALLEL = 8
 
-    const seen = new Set<string>()
-    const results: { slug: string; lastMod: Date }[] = []
+type Page<T> = PromiseLike<{ data: T[] | null; error: unknown }>
 
-    for (const row of [...(violators ?? []), ...(positive ?? [])]) {
-      if (!row.employer_name) continue
-      const slug = toSlug(row.employer_name)
-      if (!slug || seen.has(slug)) continue
-      seen.add(slug)
-      results.push({ slug, lastMod: new Date(row.ingested_at ?? Date.now()) })
+// Every row of a query. Errors are thrown: a sitemap that fails is retried by
+// search engines, one that silently lists nothing is believed.
+async function fetchAll<T>(query: (from: number, to: number) => Page<T>): Promise<T[]> {
+  const rows: T[] = []
+  for (let start = 0; ; start += PARALLEL * PAGE) {
+    const pages = await Promise.all(
+      Array.from({ length: PARALLEL }, (_, i) => query(start + i * PAGE, start + (i + 1) * PAGE - 1))
+    )
+    for (const { data, error } of pages) {
+      if (error) throw error
+      rows.push(...(data ?? []))
     }
-
-    return results
-  } catch {
-    return []
+    if ((pages[pages.length - 1].data?.length ?? 0) < PAGE) return rows
   }
 }
 
+type EmployerRow = { name: string | null; ingested_at: string | null }
+
+async function getEmployerSlugs(): Promise<{ slug: string; lastMod: Date }[]> {
+  const [violators, positive] = await Promise.all([
+    // Banned employers. Records ESDC has withdrawn are left out.
+    fetchAll<EmployerRow>((from, to) =>
+      db
+        .from('violators')
+        .select('name:business_operating_name, ingested_at')
+        .is('removed_from_source', null)
+        .order('id')
+        .range(from, to)
+    ),
+    // Approved LMIA employers
+    fetchAll<EmployerRow>((from, to) =>
+      db.from('positive_lmia').select('name:employer_name, ingested_at').order('id').range(from, to)
+    ),
+  ])
+
+  const results = new Map<string, Date>()
+  for (const { name, ingested_at } of [...violators, ...positive]) {
+    if (!name) continue
+    const slug = toSlug(name)
+    // The employer page searches for the words in its address. Skip the few
+    // names that don't survive that trip, or the page would look up someone else.
+    if (!slug || normalizeEmployerName(fromSlug(slug)) !== normalizeEmployerName(name)) continue
+    if (!results.has(slug)) results.set(slug, new Date(ingested_at ?? Date.now()))
+  }
+
+  return Array.from(results, ([slug, lastMod]) => ({ slug, lastMod }))
+}
+
 async function getReportMonths(): Promise<string[]> {
-  try {
-    const { data } = await supabase
+  const data = await fetchAll<{ decision_date: string }>((from, to) =>
+    db
       .from('violators')
       .select('decision_date')
       .not('decision_date', 'is', null)
       .order('decision_date', { ascending: false })
-      .limit(5000)
-
-    if (!data) return []
-
-    const months = new Set<string>()
-    for (const row of data) {
-      if (row.decision_date) {
-        months.add(row.decision_date.slice(0, 7)) // YYYY-MM
-      }
-    }
-    return Array.from(months).slice(0, 36) // max 3 years back
-  } catch {
-    return []
-  }
+      .order('id')
+      .range(from, to)
+  )
+  const months = new Set(data.map((row) => row.decision_date.slice(0, 7))) // YYYY-MM
+  return Array.from(months).slice(0, 36) // max 3 years back
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
