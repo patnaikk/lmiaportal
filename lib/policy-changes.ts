@@ -222,3 +222,19 @@ export function formatPolicyDate(iso: string): string {
     year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
   })
 }
+
+// Shown as a table on /rule-changes. Update together with the processing-times
+// entry in POLICY_CHANGES when ESDC publishes a new month.
+export const PROCESSING_TIMES = {
+  month: 'November 2026',
+  sourceUrl:
+    'https://www.canada.ca/en/employment-social-development/services/foreign-workers/labour-market-impact-assessment-processing-times.html',
+  streams: [
+    { stream: 'Global Talent Stream', days: 9 },
+    { stream: 'Seasonal Agricultural Worker Program', days: 13 },
+    { stream: 'Agricultural stream', days: 19 },
+    { stream: 'Low-wage stream', days: 80 },
+    { stream: 'High-wage stream', days: 108 },
+    { stream: 'Permanent residence stream', days: 188 },
+  ],
+}

@@ -36,13 +36,13 @@ interface PageProps {
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const q = searchParams.q || ''
   const province = searchParams.province || ''
-  let title = 'All banned employers — LMIA Check'
-  if (q) title = `${q} — Banned employers — LMIA Check`
-  else if (province) title = `Banned employers in ${province} — LMIA Check`
+  let title = 'List of Non-Compliant & Ineligible Employers in Canada'
+  if (q) title = `${q} — Non-compliant employers — LMIA Check`
+  else if (province) title = `Non-Compliant & Ineligible Employers in ${PROVINCE_FULL_NAME[province] ?? 'Canada'}`
   return {
     title,
     description:
-      'Browse every employer banned by the Canadian government from hiring temporary foreign workers. Official ESDC data, updated weekly.',
+      'Search employers Canada lists as non-compliant or ineligible to hire temporary foreign workers. Filter by province. Updated weekly from ESDC data.',
     alternates: { canonical: '/banned' },
   }
 }
@@ -200,7 +200,7 @@ export default async function BannedPage({ searchParams }: PageProps) {
             Home
           </Link>
           <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight mb-2">
-            All banned employers
+            Non-compliant and ineligible employers
           </h1>
           <p className="text-sm text-gray-500 leading-relaxed max-w-prose">
             Every employer the Canadian government has found non-compliant with the Temporary Foreign Worker Program. Pulled directly from ESDC and updated weekly.

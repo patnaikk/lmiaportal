@@ -4,6 +4,7 @@ import Navigation from '@/components/Navigation'
 import Footer from '@/components/Footer'
 import {
   POLICY_CHANGES,
+  PROCESSING_TIMES,
   WAGE_THRESHOLDS_2026_07_17,
   RESTRICTED_CMAS_TO_2027_01_07,
   RESTRICTED_CMAS_VALID_UNTIL,
@@ -14,22 +15,24 @@ import {
 
 const LAST_VERIFIED = '2026-12-14'
 
+const TITLE = 'New LMIA Rules 2026–2027: Low-Wage Limits & Processing Times'
+const DESCRIPTION =
+  'Where low-wage LMIAs are refused, current processing times and wage thresholds, and every recent rule change, with official sources.'
+
 export const metadata: Metadata = {
-  title: 'LMIA Rule Changes 2026 — What Changed and What It Means',
-  description:
-    'Every change to Canada\'s Temporary Foreign Worker Program in 2026 — the new employer rules for staffing agencies, wage thresholds, restricted cities, penalties and processing times — explained for foreign workers.',
+  title: TITLE,
+  description: DESCRIPTION,
   openGraph: {
-    title: 'LMIA Rule Changes 2026 — LMIA Check',
-    description:
-      'New employer rules for staffing agencies, wage thresholds, the 30 cities closed to low-wage LMIAs, doubled penalties and rising processing times. Plain-language explanations with official sources.',
+    title: TITLE,
+    description: DESCRIPTION,
     url: 'https://lmiacheck.ca/rule-changes',
     siteName: 'LMIA Check',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'LMIA Rule Changes 2026 — LMIA Check',
-    description: 'What changed in Canada\'s Temporary Foreign Worker Program, and what it means for your job offer.',
+    title: TITLE,
+    description: DESCRIPTION,
   },
   alternates: { canonical: 'https://lmiacheck.ca/rule-changes' },
 }
@@ -53,7 +56,7 @@ export default function RuleChangesPage() {
             Government policy tracker
           </p>
           <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight text-balance mb-3">
-            What changed in Canada&rsquo;s LMIA rules
+            New LMIA rules, low-wage limits and processing times
           </h1>
           <p className="text-base text-gray-600 leading-relaxed">
             The rules that decide whether a job offer can be real keep moving. This page tracks every
@@ -66,6 +69,7 @@ export default function RuleChangesPage() {
         </header>
 
         {/* Timeline */}
+        <h2 className="text-xl font-bold text-gray-900 tracking-tight mb-4">New LMIA rules</h2>
         <ol className="space-y-4 list-none p-0">
           {sorted.map((change) => {
             const s = IMPACT_STYLE[change.impact]
@@ -80,9 +84,9 @@ export default function RuleChangesPage() {
                   </span>
                 </div>
 
-                <h2 className="text-lg font-bold text-gray-900 leading-snug mb-2 text-balance">
+                <h3 className="text-lg font-bold text-gray-900 leading-snug mb-2 text-balance">
                   {change.title}
-                </h2>
+                </h3>
                 <p className="text-sm text-gray-700 leading-relaxed">{change.meaning}</p>
 
                 {change.fraudAngle && (
@@ -119,6 +123,37 @@ export default function RuleChangesPage() {
             )
           })}
         </ol>
+
+        {/* Processing times */}
+        <section className="mt-10">
+          <h2 className="text-xl font-bold text-gray-900 tracking-tight mb-1">
+            LMIA processing times
+          </h2>
+          <p className="text-sm text-gray-600 leading-relaxed mb-4">
+            Average business days for {PROCESSING_TIMES.month}, not counting the required advertising period.{' '}
+            <a href={PROCESSING_TIMES.sourceUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-700 hover:underline">
+              ESDC processing times &rarr;
+            </a>
+          </p>
+          <div className="card-elevated overflow-hidden">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-gray-50 text-left">
+                  <th scope="col" className="px-4 py-2.5 font-semibold text-gray-700">Stream</th>
+                  <th scope="col" className="px-4 py-2.5 font-semibold text-gray-700 text-right whitespace-nowrap">Business days</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {PROCESSING_TIMES.streams.map((t) => (
+                  <tr key={t.stream}>
+                    <td className="px-4 py-2.5 text-gray-800">{t.stream}</td>
+                    <td className="px-4 py-2.5 text-right font-semibold text-gray-900 tabular-nums">{t.days}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
 
         {/* Wage threshold reference */}
         <section className="mt-10">
@@ -160,7 +195,7 @@ export default function RuleChangesPage() {
         {/* Restricted cities */}
         <section className="mt-10">
           <h2 className="text-xl font-bold text-gray-900 tracking-tight mb-1">
-            Cities closed to low-wage LMIAs right now
+            Where low-wage LMIAs are not processed
           </h2>
           <p className="text-sm text-gray-600 leading-relaxed mb-4">
             ESDC will not process a low-wage LMIA application in these {RESTRICTED_CMAS_TO_2027_01_07.length} areas
