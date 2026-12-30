@@ -69,7 +69,7 @@ const PROVINCE_FULL_NAME: Record<string, string> = Object.fromEntries(
 )
 
 const STATUS_LABEL: Record<ComplianceStatus, string> = {
-  ELIGIBLE: 'Eligible again',
+  ELIGIBLE: 'Eligible to hire',
   INELIGIBLE_UNTIL: 'Banned',
   INELIGIBLE_UNPAID: 'Unpaid penalty',
   INELIGIBLE: 'Ineligible',
@@ -260,7 +260,7 @@ export default async function BannedPage({ searchParams }: PageProps) {
                 aria-label="Filter by status"
               >
                 <option value="banned">Currently banned</option>
-                <option value="eligible">Previously banned</option>
+                <option value="eligible">Eligible to hire</option>
                 <option value="all">All records</option>
               </select>
             </div>
