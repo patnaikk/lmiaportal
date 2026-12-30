@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { getRecentChanges } from '@/lib/latest-changes'
 import { formatTimeAgo } from '@/lib/format-time'
 
 export const revalidate = 600 // refresh ticker every 10 min
@@ -13,13 +14,9 @@ async function fetchActivity(): Promise<Activity> {
   try {
     const oneWeekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
 
-    const [newBans, checks, lastSync] = await Promise.all([
-      // New bans this week: any violator with a decision_date >= 7 days ago that is ineligible
-      supabase
-        .from('violators')
-        .select('id', { count: 'exact', head: true })
-        .gte('created_at', oneWeekAgo)
-        .in('compliance_status', ['INELIGIBLE', 'INELIGIBLE_UNTIL', 'INELIGIBLE_UNPAID']),
+    const [changes, checks, lastSync] = await Promise.all([
+      // Employers that became ineligible this week, from the sync's status history
+      getRecentChanges(),
       // Worker checks this week (from search_logs)
       supabase
         .from('search_logs')
@@ -35,7 +32,7 @@ async function fetchActivity(): Promise<Activity> {
     ])
 
     return {
-      newBansThisWeek: newBans.count ?? 0,
+      newBansThisWeek: changes.newlyIneligibleThisWeek,
       checksThisWeek: checks.count ?? 0,
       lastDataUpdate: lastSync.data?.synced_at ?? null,
     }

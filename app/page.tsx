@@ -2,6 +2,7 @@ import Link from 'next/link'
 import SearchForm from '@/components/SearchForm'
 import Footer from '@/components/Footer'
 import LatestBanBanner from '@/components/LatestBanBanner'
+import LatestChangesLine from '@/components/LatestChangesLine'
 import Navigation from '@/components/Navigation'
 import DataFreshness from '@/components/DataFreshness'
 import ActivityTicker from '@/components/ActivityTicker'
@@ -124,6 +125,7 @@ export default async function HomePage() {
 
       {/* Latest ban callout — above the fold, before the search */}
       <LatestBanBanner />
+      <LatestChangesLine />
 
       {/* Search card — moved up so the primary action is immediate */}
       <main className="max-w-2xl mx-auto w-full px-4 pt-2 pb-5">
@@ -145,7 +147,7 @@ export default async function HomePage() {
           </div>
           <Link href="/banned" className="py-4 text-center hover:bg-gray-50 transition-colors group">
             <div className="text-2xl font-bold text-gray-900 leading-tight tracking-tight tabular-nums">{stats.violators > 0 ? stats.violators.toLocaleString() : '1,329'}</div>
-            <div className="text-[11px] text-gray-500 font-medium mt-1 uppercase tracking-wider">Banned</div>
+            <div className="text-[11px] text-gray-500 font-medium mt-1 uppercase tracking-wider">Non-compliant</div>
           </Link>
           <div className="py-4 text-center">
             {stats.searches > 0 ? (
@@ -327,7 +329,7 @@ export default async function HomePage() {
         >
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-semibold text-gray-700 mb-0.5">Full directory of banned employers</p>
+              <p className="text-sm font-semibold text-gray-700 mb-0.5">Full directory of non-compliant employers</p>
               <p className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight leading-tight">
                 Browse all {stats.violators > 0 ? stats.violators.toLocaleString() : '1,345'} non-compliant employers
               </p>

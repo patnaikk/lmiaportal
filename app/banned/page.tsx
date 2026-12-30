@@ -4,6 +4,7 @@ import Footer from '@/components/Footer'
 import Navigation from '@/components/Navigation'
 import DataFreshness from '@/components/DataFreshness'
 import ScrollToTop from '@/components/ScrollToTop'
+import LatestChangesSection from '@/components/LatestChangesSection'
 import { supabase } from '@/lib/supabase'
 import { formatTimeAgo } from '@/lib/format-time'
 import { extractProvinceFromAddress } from '@/lib/province'
@@ -209,6 +210,9 @@ export default async function BannedPage({ searchParams }: PageProps) {
             <DataFreshness />
           </div>
         </div>
+
+        {/* What the last update changed — unfiltered first page only */}
+        {!q && !province && !violation && status === 'banned' && page === 1 && <LatestChangesSection />}
 
         {/* Filters card */}
         <form method="get" action="/banned" className="card-elevated p-5 mb-4">
