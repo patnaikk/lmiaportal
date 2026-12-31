@@ -15,6 +15,7 @@ import ShareComponent from '@/components/ShareComponent'
 import FeedbackForm from '@/components/FeedbackForm'
 import MappingContribution from '@/components/MappingContribution'
 import Footer from '@/components/Footer'
+import PdfDownloadButton from '@/components/PdfDownloadButton'
 import SearchForm from '@/components/SearchForm'
 import ScrollToTop from '@/components/ScrollToTop'
 import Navigation from '@/components/Navigation'
@@ -381,11 +382,9 @@ export default async function ResultsContent({ employer, city, province, canonic
           <p className="text-xs text-gray-500 mb-3">
             Save this result as a PDF to share with family or for your records.
           </p>
-          <a
-            href={`/api/download-result?employer=${encodeURIComponent(employer)}${city ? `&city=${encodeURIComponent(city)}` : ''}${province ? `&province=${encodeURIComponent(province)}` : ''}`}
-            download
+          <PdfDownloadButton
+            employer={employer} city={city} province={province}
             className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-gray-900 rounded-xl hover:bg-gray-700 transition-colors"
-            aria-label="Download result as PDF"
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -393,7 +392,7 @@ export default async function ResultsContent({ employer, city, province, canonic
               <line x1="12" y1="15" x2="12" y2="3"/>
             </svg>
             Download PDF
-          </a>
+          </PdfDownloadButton>
         </div>
 
         {/* Share */}
@@ -417,10 +416,8 @@ export default async function ResultsContent({ employer, city, province, canonic
       </main>
 
       {/* Floating PDF download button — icon-only on mobile, labeled on sm+ */}
-      <a
-        href={`/api/download-result?employer=${encodeURIComponent(employer)}${city ? `&city=${encodeURIComponent(city)}` : ''}${province ? `&province=${encodeURIComponent(province)}` : ''}`}
-        download
-        aria-label="Download result as PDF"
+      <PdfDownloadButton
+        employer={employer} city={city} province={province}
         className="fixed bottom-5 right-4 z-50 flex items-center gap-2 px-3 py-3 sm:px-4 bg-gray-900 text-white text-sm font-semibold rounded-full shadow-lg hover:bg-gray-700 active:scale-95 transition-all"
       >
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -429,7 +426,7 @@ export default async function ResultsContent({ employer, city, province, canonic
           <line x1="12" y1="15" x2="12" y2="3"/>
         </svg>
         <span className="hidden sm:inline">Save PDF</span>
-      </a>
+      </PdfDownloadButton>
 
       <Footer />
     </div>

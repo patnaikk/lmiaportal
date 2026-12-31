@@ -1,60 +1,94 @@
 User-agent: *
+# PDF reports are built on request; not for crawling
+Disallow: /api/download-result
 Allow: /
 
 # AI crawlers — explicitly welcome
 User-agent: GPTBot
+# PDF reports are built on request; not for crawling
+Disallow: /api/download-result
 Allow: /
 
 User-agent: ChatGPT-User
+# PDF reports are built on request; not for crawling
+Disallow: /api/download-result
 Allow: /
 
 User-agent: OAI-SearchBot
+# PDF reports are built on request; not for crawling
+Disallow: /api/download-result
 Allow: /
 
 User-agent: ClaudeBot
+# PDF reports are built on request; not for crawling
+Disallow: /api/download-result
 Allow: /
 
 User-agent: PerplexityBot
+# PDF reports are built on request; not for crawling
+Disallow: /api/download-result
 Allow: /
 
 User-agent: GoogleOther
+# PDF reports are built on request; not for crawling
+Disallow: /api/download-result
 Allow: /
 
 # Google Gemini / Vertex AI grounding
 User-agent: Google-Extended
+# PDF reports are built on request; not for crawling
+Disallow: /api/download-result
 Allow: /
 
 # Apple Intelligence / Siri
 User-agent: Applebot
+# PDF reports are built on request; not for crawling
+Disallow: /api/download-result
 Allow: /
 
 User-agent: Applebot-Extended
+# PDF reports are built on request; not for crawling
+Disallow: /api/download-result
 Allow: /
 
 # Common Crawl — feeds many open model training sets
 User-agent: CCBot
+# PDF reports are built on request; not for crawling
+Disallow: /api/download-result
 Allow: /
 
 # Meta AI (Llama)
 User-agent: meta-externalagent
+# PDF reports are built on request; not for crawling
+Disallow: /api/download-result
 Allow: /
 
 User-agent: FacebookBot
+# PDF reports are built on request; not for crawling
+Disallow: /api/download-result
 Allow: /
 
 # Cohere
 User-agent: cohere-ai
+# PDF reports are built on request; not for crawling
+Disallow: /api/download-result
 Allow: /
 
 # DuckDuckGo / Bing-adjacent assistants
 User-agent: DuckAssistBot
+# PDF reports are built on request; not for crawling
+Disallow: /api/download-result
 Allow: /
 
 User-agent: Amazonbot
+# PDF reports are built on request; not for crawling
+Disallow: /api/download-result
 Allow: /
 
 # Mistral
 User-agent: MistralAI-User
+# PDF reports are built on request; not for crawling
+Disallow: /api/download-result
 Allow: /
 
 Sitemap: https://lmiacheck.ca/sitemap.xml
