@@ -59,6 +59,8 @@ Allow: /
 
 # Meta AI (Llama)
 User-agent: meta-externalagent
+# Training crawler: made thousands of requests to employer pages in hours
+Disallow: /employer/
 # PDF reports are built on request; not for crawling
 Disallow: /api/download-result
 Allow: /
