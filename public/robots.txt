@@ -20,6 +20,8 @@ Disallow: /api/download-result
 Allow: /
 
 User-agent: ClaudeBot
+# Training crawler: about 43,000 employer pages in one evening
+Disallow: /employer/
 # PDF reports are built on request; not for crawling
 Disallow: /api/download-result
 Allow: /
@@ -60,6 +62,13 @@ Allow: /
 # Meta AI (Llama)
 User-agent: meta-externalagent
 # Training crawler: made thousands of requests to employer pages in hours
+Disallow: /employer/
+# PDF reports are built on request; not for crawling
+Disallow: /api/download-result
+Allow: /
+
+# Meta's search indexer: a separate name from meta-externalagent
+User-agent: meta-webindexer
 Disallow: /employer/
 # PDF reports are built on request; not for crawling
 Disallow: /api/download-result
